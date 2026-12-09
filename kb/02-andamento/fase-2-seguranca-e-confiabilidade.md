@@ -43,6 +43,6 @@ O plano registra 11 decisões em que detalhou ou ajustou as specs — todas desc
 
 ## Pendências de fechamento
 
-- ✅ Merge de `feat/fases-1-2` e `docs/specs-fase-1-2` em `dev`. Falta `dev` → `main` (decisão D1, esteira E02).
+- ✅ Merge de `feat/fases-1-2` e `docs/specs-fase-1-2` em `dev`. `main` só recebe merge com deploy de verdade (decisão D1, 2026-12-09).
 - ✅ Plano marcado como concluído e ajustes refletidos nas specs 10–15 (esteira E03).
 - Itens abertos de [pendências](../04-pendencias/pendencias-e-divida-tecnica.md).

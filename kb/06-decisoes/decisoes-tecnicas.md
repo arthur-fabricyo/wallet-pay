@@ -61,7 +61,7 @@ Decisões já tomadas e o porquê. Origem: specs 10–15, a seção "Decisões d
 |---|---|---|---|
 | T27 | Monólito modular | `core.md` §6 | Separar serviços só com necessidade real |
 | T28 | Pasta `controllers` só com controllers; DTOs em `dto/` com sufixo `DTO` | Spec 09, padrão de mercado | — |
-| T29 | Testes sem Mockito (fakes por subclasse ou `Proxy`) | Padrão herdado dos testes existentes | ⚠️ Contrariada na Fase 3 (`@MockitoSpyBean`); revisar (pendência #37) |
+| T29 | Mockito permitido nos testes (`@MockitoSpyBean`, `@MockitoBean`, `Mockito.mock`); fakes existentes continuam válidos | Revisada em 2026-12-09: antes "testes sem Mockito"; a Fase 3 já usava `@MockitoSpyBean` | ✅ Decidido (pendência #37) |
 | T30 | Infra de testes e catálogo de erros antes das features | Features já nascem com `ErrorCode` e testes de integração | Ordem das tasks do plano |
 | T31 | Um commit por task, conventional commits em inglês, textos de domínio em português sem acento | Rastreabilidade | ⚠️ Textos das notificações da Fase 3 têm acento; revisar (pendência #37) |
 | T32 | Integrações reais (banco/Pix/investimentos) ficam simuladas no MVP | Escopo regulatório | Fase 8 só com sandbox |
