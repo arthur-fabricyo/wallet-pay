@@ -19,8 +19,9 @@ PostgreSQL 16, esquema controlado por Flyway (`src/main/resources/db/migration`)
 | V11 | `create_outbox_events` | `outbox_events` + índice parcial dos não publicados (Fase 3) |
 | V12 | `create_notification_preferences` | `notification_preferences` (Fase 3) |
 | V13 | `create_notification_deliveries` | `notification_deliveries` (Fase 3) |
+| V14 | `add_outbox_retry_and_parking` | `outbox_events.available_at` e `parked_at`; índice parcial `idx_outbox_events_pending` (A01) |
 
-Próxima versão livre: **V14**. Convenção: `V<n>__<verbo_objeto>.sql`; constraints nomeadas `fk_`, `uk_`, `ck_`, `idx_`.
+Próxima versão livre: **V15**. Convenção: `V<n>__<verbo_objeto>.sql`; constraints nomeadas `fk_`, `uk_`, `ck_`, `idx_`.
 
 ## Tabelas de negócio
 
@@ -55,7 +56,9 @@ outbox_events (sem FK; aggregate_id = id do agregado, ex.: transação)
   `resource_id`, `outcome` (`SUCCESS`/`FAILURE`), `failure_code`, `metadata JSONB`, `ip`, `request_id`.
   Trigger impede UPDATE/DELETE. Na prática o código só grava `USER` ou `ANONYMOUS` (pendência #30).
 - **outbox_events:** `id` (= `eventId`), `event_type`, `aggregate_id`, `payload JSONB`, `request_id`, `created_at`,
-  `published_at` (nulo = pendente), `attempts`, `last_error`. Sem limpeza (pendência #11d).
+  `published_at` (nulo = pendente), `attempts`, `last_error`, `available_at` (quando pode ser pega de novo: espera entre
+  tentativas ou reserva de quem está publicando), `parked_at` (desistência: teto de tentativas ou linha ilegível).
+  Sem limpeza (pendência #11d).
 - **notification_preferences:** (`user_id`, `channel`) único, `enabled`, timestamps; `ON DELETE CASCADE` em `users`.
   Sem linha = padrão do canal (push ligado, e-mail desligado).
 - **notification_deliveries:** (`event_id`, `user_id`, `channel`) único, `delivered_at`. Garante entrega única por canal

@@ -52,6 +52,8 @@ Reconstruída a partir do histórico git (`git log`). Datas no formato AAAA-MM-D
 | 11-05 | KB revisada contra o código e criada a [esteira](../05-proximos-passos/esteira.md) de trabalho | — |
 | 11-05 | Esteira bloco 0: CI também em push para `dev` (E01); plano das Fases 1–2 concluído e specs alinhadas (E03) | `5118947` |
 
+| 12-09 | Esteira A01: outbox resiliente (reserva com prazo, publicação fora de transação, teto de tentativas, `parked_at`) | PR #6 |
+
 ## Hoje (2026-11-05)
 
 Fases 1 a 3 em `dev`. Próximo trabalho definido pela [esteira](../05-proximos-passos/esteira.md): base de eventos, fechamento
