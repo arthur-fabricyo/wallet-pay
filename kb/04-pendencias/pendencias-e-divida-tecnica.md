@@ -32,7 +32,7 @@ A **ordem de execução** destes itens está na [esteira](../05-proximos-passos/
 | 11b | Histórico de notificações, DLQ consultável, métricas de eventos | 🟡 | Fora do MVP da Fase 3 |
 | 11c | Push real | 🟡 | Contrato `PushGateway` pronto; implementação (FCM) na Fase 7 |
 | 11d | Retenção de `outbox_events` e `notification_deliveries` | 🟡 | Crescem sem limpeza; manter entregas pelo menos o tempo da janela de reentrega |
-| 11e | Linha "venenosa" no outbox e DLQ sem consumidor/alerta | 🟡 | `OutboxPublisherJob` para na primeira falha; sem teto de tentativas nem estado "parked"; DLQ não é reprocessada |
+| 11e | Linha "venenosa" no outbox e DLQ sem consumidor/alerta | 🟡 | ✅ Outbox: teto de 5 tentativas com espera exponencial e `parked_at` (A01). Falta: DLQ e linhas estacionadas consultáveis/reprocessáveis, com alerta (A02) |
 | 11f | Timeouts/autenticação/TLS do SMTP | 🟡 | Sem `mail.smtp.timeout`/`connectiontimeout`; um SMTP travado pode prender a thread do consumidor |
 | 11g | `LoggingPushGateway` registra nome e valor em INFO | 🟢 | Dado pessoal em log (LGPD); trocar por userId/DEBUG |
 | 12 | Templates finais de e-mail | 🟢 | Specs 04/05 |
@@ -63,7 +63,7 @@ Itens que não estavam registrados. Os quatro primeiros afetam diretamente o mot
 
 | # | Item | Prio | Detalhe |
 |---|---|---|---|
-| 28 | Outbox segura transação e locks durante o I/O do broker | 🟡 | `OutboxPublisherJob` publica dentro da `TransactionTemplate` que fez `for update skip locked`; ordem é só "melhor esforço" por instância. Achado da revisão final da Fase 3 (antes só no ledger local `.superpowers`) |
+| 28 | Outbox segura transação e locks durante o I/O do broker | ✅ | Resolvido no A01: reserva em um comando com prazo (`available_at`), publicação fora de transação. Antes: `OutboxPublisherJob` publica dentro da `TransactionTemplate` que fez `for update skip locked`; ordem é só "melhor esforço" por instância. Achado da revisão final da Fase 3 (antes só no ledger local `.superpowers`) |
 | 29 | Evento não diz quem originou a operação | 🔴 | `TransferCompletedPayload` e `transactions` não têm origem/iniciador. Transferência feita por automação será idêntica à manual e pode disparar outras regras em cascata |
 | 30 | `AuditActorType.SYSTEM` não é gravável | 🟡 | `AuditLogger.insert` só produz `USER` (com ator) ou `ANONYMOUS`. Em jobs e consumidores não há `SecurityContext` nem IP |
 | 31 | Agendador com uma thread só | 🟡 | `SchedulingConfig` é só `@EnableScheduling`, sem `spring.task.scheduling.*`: outbox (2 s), limpeza de idempotência e futuros jobs dividem a mesma thread. Sem ShedLock; o único padrão multi-instância é `for update skip locked` |

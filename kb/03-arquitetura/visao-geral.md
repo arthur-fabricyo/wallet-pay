@@ -45,13 +45,18 @@ de JPA: `audit_events`, `idempotency_keys`, `outbox_events`, `notification_prefe
 UseCase (@Transactional)
   └─ OutboxRecorder.record     grava em outbox_events na mesma transação (MANDATORY)
 OutboxPublisherJob (@Scheduled, 2 s)
-  └─ for update skip locked    lê até 100 pendentes em ordem, publica, espera confirmação do broker, marca published_at
+  └─ reserva (1 comando)      até 100 pendentes com available_at <= agora, for update skip locked, available_at += 1 min
+  └─ fora de transação        publica cada um, espera confirmação do broker, marca published_at
+                              falha: attempts+1, nova tentativa em 5 s, 10 s, 20 s… (teto 5 min); 5ª falha → parked_at
+                              linha ilegível → parked_at na hora; falha do broker encerra o lote e devolve o resto
 RabbitMQ: tópico walletpay.events, routing key = tipo do evento
   └─ fila walletpay.<consumidor>.<tipo> (+ .dlq)   uma por EventHandler; 3 retentativas com backoff, depois DLQ
       └─ EventHandler.handle   idempotente (ex.: notification_deliveries por evento+usuário+canal)
 ```
 
-Entrega é *at-least-once* e sem garantia de ordem. Handlers rodam sem `SecurityContext`; o `requestId` do evento vai para o MDC.
+Entrega é *at-least-once* e sem garantia de ordem (uma linha esperando nova tentativa é ultrapassada pelas mais novas).
+Linhas estacionadas (`parked_at`) ficam no banco e só saem por intervenção manual (consulta/reprocessamento no item A02).
+Configuração em `walletpay.events.outbox.*` (`OutboxProperties`). Handlers rodam sem `SecurityContext`; o `requestId` do evento vai para o MDC.
 
 ## Fluxo de uma requisição
 

@@ -37,7 +37,7 @@ O motor vai reagir a eventos; um outbox travado ou um evento sem origem comprome
 
 | ID | Item | Por quê | Depende de | Tam. | Status |
 |---|---|---|---|---|---|
-| A01 | Outbox resiliente: teto de tentativas, estado "estacionado" para linha venenosa, parse dentro do `try`, não segurar transação/locks durante o I/O do broker | Uma linha ruim bloqueia a fila inteira para sempre (#11e, #28) | — | P | ⬜ |
+| A01 | Outbox resiliente: teto de tentativas, estado "estacionado" para linha venenosa, parse dentro do `try`, não segurar transação/locks durante o I/O do broker | Uma linha ruim bloqueia a fila inteira para sempre (#11e, #28) | — | P | ✅ |
 | A02 | DLQ consultável e reprocessável, com alerta (log/métrica) | Mensagens na DLQ hoje ficam invisíveis (#11b, #11e) | A01 | P | ⬜ |
 | A03 | Retenção de `outbox_events` e `notification_deliveries` | Crescem sem limpeza (#11d) | A01 | R | ⬜ |
 | A04 | Agendador com pool de threads e padrão de job seguro para várias instâncias | Pool padrão tem 1 thread: um job lento atrasa o publicador do outbox (#31) | — | P | ⬜ |
