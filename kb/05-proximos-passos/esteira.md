@@ -28,7 +28,7 @@ Referências `#n` apontam para [pendências e dívida técnica](../04-pendencias
 |---|---|---|---|---|---|
 | E00 | Atualizar a KB após a Fase 3 e criar esta esteira | KB parou na Fase 2 em vários pontos; achados da revisão não estavam registrados | — | R | ✅ |
 | E01 | Rodar CI também em push para `dev` | Hoje `ci.yml` só roda em push para `main` e em PRs (#22) | — | R | ✅ |
-| E02 | ❓ Promover `dev` → `main` (D1) | `main` ainda não tem nenhuma fase | E01 | R | ❓ |
+| E02 | Promover `dev` → `main` (D1) | Decidido: `dev` é o padrão; `main` só com entrega relevante e deploy de verdade | E01 | R | ✅ |
 | E03 | Marcar o plano `2026-10-15-fases-1-2.md` como concluído e refletir os ajustes do plano nas specs | Checkboxes todos `- [ ]`; specs divergem das decisões T17 etc. (#2, #4) | — | R | ✅ |
 
 ## Bloco A — Base de eventos (pré-requisito do motor)
@@ -63,7 +63,7 @@ O motor vai reagir a eventos; um outbox travado ou um evento sem origem comprome
 
 | ID | Item | Por quê | Depende de | Tam. | Status |
 |---|---|---|---|---|---|
-| C01 | ❓ Decidir T29 (Mockito) e T31 (acentos em textos) e alinhar código e KB | A Fase 3 usou `@MockitoSpyBean` e textos com acento, contrariando as decisões (#37) | — | R | ❓ |
+| C01 | ❓ Decidir T31 (acentos em textos) e alinhar código e KB | T29 decidido: Mockito liberado. Falta T31: a Fase 3 usou textos com acento (#37) | — | R | ❓ |
 | C02 | Relógio único: tirar `Instant.now()` de entidades e serviços de auth | Contraria T22; testes com `MutableClock` ficam inconsistentes (#33) | — | P | ⬜ |
 | C03 | Enums × checks do banco: `WITHDRAW`/`REFUND`/`FEE`/`PENDING` | Valores que o banco rejeita (#14, #34) | — | R | ⬜ |
 | C04 | Validações no use case (destinatário nulo, descrição > 255) e `@Valid` em `PUT /wallets/me/limits` | Chamadas internas (motor) não passam pelos DTOs (#35) | — | R | ⬜ |

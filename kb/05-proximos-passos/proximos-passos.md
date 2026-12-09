@@ -53,7 +53,7 @@ App Android quando a API das fases 3–6 estabilizar; integração bancária e r
 
 | # | Decisão | Opções / contexto | Quando decidir |
 |---|---|---|---|
-| D1 | Promover `dev` → `main` | Fases 1–3 estão em `dev` (PRs #1, #2, #3); `main` ainda não recebeu nenhuma | Agora (esteira E02) |
+| D1 | Promover `dev` → `main` | ✅ **Decidido (2026-12-09):** `dev` é o branch padrão e de integração; `main` só recebe merge quando houver entrega relevante com deploy de verdade | Primeiro deploy real |
 | D2 | Broker da Fase 3 | ✅ **Decidido:** RabbitMQ atrás das portas `EventPublisher`/`EventHandler` (troca por Kafka = novo adaptador) | — |
 | D3 | Provedor de e-mail | 🟡 **Parcial:** `EmailSender` SMTP compartilhado, testado com Mailpit. Provedor transacional de produção segue em aberto | Antes de produção |
 | D4 | Onde fica o rate limiting | Filtro em memória (Bucket4j) × Redis (já previsto para coordenação) × no gateway | Antes de expor a API |

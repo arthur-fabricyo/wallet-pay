@@ -8,7 +8,7 @@ A **ordem de execução** destes itens está na [esteira](../05-proximos-passos/
 
 | # | Item | Prio | Detalhe |
 |---|---|---|---|
-| 1 | Mergear `feat/fases-1-2` | 🟡 | ✅ Em `dev` desde 2026-11-03 (PRs #1 e #2). Falta `dev` → `main` (decisão D1) |
+| 1 | Mergear `feat/fases-1-2` | 🟡 | ✅ Em `dev` desde 2026-11-03 (PRs #1 e #2). `dev` é o padrão; `main` só com deploy real (D1 decidida) |
 | 2 | Atualizar o plano `2026-10-15-fases-1-2.md` | ✅ | Plano marcado como concluído, com os 105 checkboxes marcados (esteira E03) |
 | 3 | Executar a suíte completa e registrar o resultado | ✅ | 296 testes verdes em 2026-11-04 (`./mvnw test`) |
 | 4 | Revisar specs vs. implementação | ✅ | Decisões de implementação do plano refletidas nas specs 10, 11, 12, 14 e 15 (esteira E03); a spec 15 já tinha os códigos de token e a spec 13 a configuração do Envers |
@@ -72,7 +72,7 @@ Itens que não estavam registrados. Os quatro primeiros afetam diretamente o mot
 | 34 | Enums aceitam valores que o banco rejeita | 🟢 | `TransactionType` tem `WITHDRAW`/`REFUND`/`FEE` (check só aceita `TRANSFER`/`DEPOSIT`); `TransactionStatus.PENDING` (ver #14) |
 | 35 | Validação só no DTO | 🟡 | `CreateTransferUseCase` não valida `receiverUserId` nulo (NPE no hash) nem descrição > 255 (vira `DATA_CONFLICT` sem auditoria). `WalletController.updateMyLimits` não tem `@Valid`. Chamadas internas (motor) não passam pelos DTOs |
 | 36 | `ErrorCode.error()` só conhece alguns status | 🟢 | Um código com 429 lançaria `IllegalStateException`; ajustar antes do rate limiting. `ErrorCodeTest` fixa o catálogo exato |
-| 37 | Decisões T29 e T31 contrariadas na Fase 3 | 🟢 | `TransferNotificationIntegrationTest` usa `@MockitoSpyBean` (T29: sem Mockito); notificações têm acento (T31: textos sem acento). Decidir e alinhar |
+| 37 | Decisão T31 contrariada na Fase 3 | 🟢 | T29 resolvida (2026-12-09: Mockito permitido). Falta T31: notificações têm acento (T31: textos sem acento). Decidir e alinhar |
 | 38 | Dois prefixos de configuração | 🟢 | `wallet-pay.*` (JWT, CNPJ, TTLs) e `walletpay.*` (limites, eventos, e-mail) |
 
 ## Riscos a acompanhar
