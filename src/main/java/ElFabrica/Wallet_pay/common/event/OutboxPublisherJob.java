@@ -3,38 +3,50 @@ package ElFabrica.Wallet_pay.common.event;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Clock;
+import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Publishes unpublished outbox rows (at-least-once). Safe to run on several instances: rows are locked with skip locked. */
+/**
+ * Publishes pending outbox rows (at-least-once).
+ *
+ * <p>Rows are claimed in one short statement ({@code for update skip locked}) that pushes their {@code available_at}
+ * forward by a lease, so no transaction or row lock is held while talking to the broker and several instances can run
+ * the job at once. A row whose publish fails waits with exponential backoff; after {@code maxAttempts} failures, or
+ * if it cannot be read into an event, it is parked ({@code parked_at}) and no longer blocks the rows behind it.
+ * Ordering is best effort: rows are published in creation order within a run, but a row waiting for a retry is
+ * overtaken by newer ones.
+ */
 @Component
+@EnableConfigurationProperties(OutboxProperties.class)
 public class OutboxPublisherJob {
 
     private static final Logger log = LoggerFactory.getLogger(OutboxPublisherJob.class);
-    private static final int BATCH_SIZE = 100;
     private static final int MAX_ERROR_LENGTH = 1000;
 
     private final JdbcClient jdbcClient;
     private final JsonMapper jsonMapper;
     private final EventPublisher publisher;
-    private final TransactionTemplate transactionTemplate;
     private final Clock clock;
+    private final OutboxProperties properties;
 
-    public OutboxPublisherJob(JdbcClient jdbcClient, JsonMapper jsonMapper, EventPublisher publisher,
-                              TransactionTemplate transactionTemplate, Clock clock) {
+    public OutboxPublisherJob(JdbcClient jdbcClient, JsonMapper jsonMapper, EventPublisher publisher, Clock clock,
+                              OutboxProperties properties) {
         this.jdbcClient = jdbcClient;
         this.jsonMapper = jsonMapper;
         this.publisher = publisher;
-        this.transactionTemplate = transactionTemplate;
         this.clock = clock;
+        this.properties = properties;
     }
 
     @Scheduled(fixedDelayString = "${walletpay.events.outbox.poll-delay:PT2S}")
@@ -42,70 +54,149 @@ public class OutboxPublisherJob {
         publishPending();
     }
 
-    /** Publishes one batch in creation order; stops at the first failure to preserve order. Returns how many went out. */
+    /**
+     * Publishes one batch in creation order. A broker failure stops the batch (the rest is released for the next run);
+     * an unreadable row is parked and the batch goes on. Returns how many rows went out.
+     */
     public int publishPending() {
-        Integer published = transactionTemplate.execute(status -> {
-            List<UUID> ids = jdbcClient.sql("""
+        List<OutboxRow> rows = claim();
+        int published = 0;
+        for (int i = 0; i < rows.size(); i++) {
+            OutboxRow row = rows.get(i);
+
+            DomainEvent event;
+            try {
+                event = toEvent(row);
+            } catch (RuntimeException e) {
+                park(row, e);
+                continue;
+            }
+
+            try {
+                publisher.publish(event);
+            } catch (RuntimeException e) {
+                recordFailure(row, e);
+                release(rows.subList(i + 1, rows.size()));
+                break;
+            }
+
+            markPublished(row.id());
+            published++;
+        }
+        return published;
+    }
+
+    private List<OutboxRow> claim() {
+        Instant now = clock.instant();
+        return jdbcClient.sql("""
+                        with claimed as (
                             select id from outbox_events
-                            where published_at is null
+                            where published_at is null and parked_at is null and available_at <= :now
                             order by created_at, id
                             limit :limit
                             for update skip locked
-                            """)
-                    .param("limit", BATCH_SIZE)
-                    .query(UUID.class)
-                    .list();
-
-            int count = 0;
-            for (UUID id : ids) {
-                DomainEvent event = load(id);
-                try {
-                    publisher.publish(event);
-                } catch (RuntimeException e) {
-                    markFailed(id, e);
-                    log.warn("Failed to publish outbox event {}: {}", id, e.toString());
-                    break;
-                }
-                jdbcClient.sql("update outbox_events set published_at = :now where id = :id")
-                        .param("now", clock.instant().atOffset(ZoneOffset.UTC))
-                        .param("id", id)
-                        .update();
-                count++;
-            }
-            return count;
-        });
-        return published == null ? 0 : published;
-    }
-
-    private DomainEvent load(UUID id) {
-        return jdbcClient.sql("""
-                        select id, event_type, aggregate_id, payload::text as payload, request_id, created_at
-                        from outbox_events where id = :id
+                        )
+                        update outbox_events o
+                        set available_at = :leaseUntil
+                        from claimed
+                        where o.id = claimed.id
+                        returning o.id, o.event_type, o.aggregate_id, o.payload::text as payload, o.request_id,
+                                  o.created_at, o.attempts
                         """)
-                .param("id", id)
-                .query(this::map)
-                .single();
+                .param("now", utc(now))
+                .param("leaseUntil", utc(now.plus(properties.lease())))
+                .param("limit", properties.batchSize())
+                .query(this::mapRow)
+                .list()
+                .stream()
+                .sorted(Comparator.comparing(OutboxRow::createdAt).thenComparing(OutboxRow::id))
+                .toList();
     }
 
-    private DomainEvent map(ResultSet rs, int row) throws SQLException {
-        return new DomainEvent(
+    private OutboxRow mapRow(ResultSet rs, int rowNum) throws SQLException {
+        return new OutboxRow(
                 rs.getObject("id", UUID.class),
                 rs.getString("event_type"),
-                rs.getObject("created_at", java.time.OffsetDateTime.class).toInstant(),
                 rs.getObject("aggregate_id", UUID.class),
+                rs.getString("payload"),
                 rs.getString("request_id"),
-                jsonMapper.readTree(rs.getString("payload"))
-        );
+                rs.getObject("created_at", OffsetDateTime.class).toInstant(),
+                rs.getInt("attempts"));
     }
 
-    private void markFailed(UUID id, RuntimeException e) {
-        String message = String.valueOf(e.getMessage());
-        if (message.length() > MAX_ERROR_LENGTH) {
-            message = message.substring(0, MAX_ERROR_LENGTH);
-        }
-        jdbcClient.sql("update outbox_events set attempts = attempts + 1, last_error = :error where id = :id")
-                .param("error", message)
+    private DomainEvent toEvent(OutboxRow row) {
+        return new DomainEvent(row.id(), row.eventType(), row.createdAt(), row.aggregateId(), row.requestId(),
+                jsonMapper.readTree(row.payload()));
+    }
+
+    private void markPublished(UUID id) {
+        Instant now = clock.instant();
+        jdbcClient.sql("update outbox_events set published_at = :now, available_at = :now where id = :id")
+                .param("now", utc(now))
                 .param("id", id)
                 .update();
+    }
+
+    private void recordFailure(OutboxRow row, RuntimeException e) {
+        int attempts = row.attempts() + 1;
+        if (attempts >= properties.maxAttempts()) {
+            park(row, e);
+            return;
+        }
+        Instant retryAt = clock.instant().plus(properties.backoffAfter(attempts));
+        jdbcClient.sql("""
+                        update outbox_events
+                        set attempts = :attempts, last_error = :error, available_at = :retryAt
+                        where id = :id
+                        """)
+                .param("attempts", attempts)
+                .param("error", errorMessage(e))
+                .param("retryAt", utc(retryAt))
+                .param("id", row.id())
+                .update();
+        log.warn("Failed to publish outbox event {} (attempt {}/{}), retrying at {}: {}",
+                row.id(), attempts, properties.maxAttempts(), retryAt, e.toString());
+    }
+
+    private void park(OutboxRow row, RuntimeException e) {
+        Instant now = clock.instant();
+        jdbcClient.sql("""
+                        update outbox_events
+                        set attempts = attempts + 1, last_error = :error, parked_at = :now, available_at = :now
+                        where id = :id
+                        """)
+                .param("error", errorMessage(e))
+                .param("now", utc(now))
+                .param("id", row.id())
+                .update();
+        log.error("Parked outbox event {} ({}) after {} attempt(s); it will not be published: {}",
+                row.id(), row.eventType(), row.attempts() + 1, e.toString());
+    }
+
+    /** Gives back rows claimed but not tried in this run, so the next run does not wait for the lease to expire. */
+    private void release(List<OutboxRow> rows) {
+        if (rows.isEmpty()) {
+            return;
+        }
+        jdbcClient.sql("""
+                        update outbox_events set available_at = :now
+                        where id in (:ids) and published_at is null and parked_at is null
+                        """)
+                .param("now", utc(clock.instant()))
+                .param("ids", rows.stream().map(OutboxRow::id).toList())
+                .update();
+    }
+
+    private static String errorMessage(RuntimeException e) {
+        String message = e.getClass().getSimpleName() + ": " + e.getMessage();
+        return message.length() > MAX_ERROR_LENGTH ? message.substring(0, MAX_ERROR_LENGTH) : message;
+    }
+
+    private static OffsetDateTime utc(Instant instant) {
+        return instant.atOffset(ZoneOffset.UTC);
+    }
+
+    private record OutboxRow(UUID id, String eventType, UUID aggregateId, String payload, String requestId,
+                             Instant createdAt, int attempts) {
     }
 }
