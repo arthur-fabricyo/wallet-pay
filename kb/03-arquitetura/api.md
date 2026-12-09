@@ -23,7 +23,21 @@ Documentação interativa (app rodando): `http://localhost:8080/swagger-ui.html`
 | `GET` | `/transactions/{transactionId}/receipt` | JWT | Comprovante (só transferências; só participantes) | 07 |
 | `GET` | `/notifications/preferences` | JWT | Preferências de notificação por canal (push sempre ligado; e-mail desligado por padrão) | Fase 3 |
 | `PUT` | `/notifications/preferences/{channel}` | JWT | Habilitar/desabilitar e-mail (`{"enabled": true}`); `PUSH` não é alterável (400) | Fase 3 |
-| `GET` | `/actuator/health` | pública | Saúde da aplicação | — |
+| `GET` | `/actuator/health` | pública | Saúde da aplicação (porta de gestão, padrão 8081) | — |
+
+### Endpoints operacionais (porta de gestão)
+
+Servidos só na **porta de gestão** (`management.server.port`, padrão `8081`, variável `MANAGEMENT_SERVER_PORT`), que deve
+ficar acessível **apenas pela rede interna**: não exigem token. Se a porta de gestão for a mesma da API, são negados (403).
+Decisão do A02 (2026-12-09): actuator interno em vez de papel de admin.
+
+| Método | Rota | O que faz |
+|---|---|---|
+| `GET` | `/actuator/outbox[?limit=n]` | Pendentes, estacionados, idade do pendente mais antigo e até `n` (50, máx. 500) linhas estacionadas com tentativas e último erro |
+| `POST` | `/actuator/outbox/{id}` | Devolve uma linha estacionada à fila (zera tentativas); 404 se não estiver estacionada |
+| `GET` | `/actuator/deadletters` | Filas de mortas (uma por handler) e quantas mensagens têm |
+| `GET` | `/actuator/deadletters/{fila}[?limit=n]` | Mostra até `n` mensagens sem retirá-las: `eventId`, tipo, agregado, `requestId`, motivo e nº de mortes (sem payload) |
+| `POST` | `/actuator/deadletters/{fila}` (corpo opcional `{"limit": n}`) | Reenvia até `n` mensagens para a fila do handler, removendo cada uma só após confirmação do broker |
 
 ## Convenções de contrato
 

@@ -29,10 +29,10 @@ A **ordem de execução** destes itens está na [esteira](../05-proximos-passos/
 | # | Item | Prio | Detalhe |
 |---|---|---|---|
 | 11 | Migrar verificação/recuperação de senha para o `EmailSender` | 🟡 | `EmailSender` SMTP compartilhado já existe (Fase 3); `LoggingEmailVerificationSender`/`LoggingPasswordRecoverySender` ainda só escrevem em log. Provedor transacional de produção também em aberto |
-| 11b | Histórico de notificações, DLQ consultável, métricas de eventos | 🟡 | Fora do MVP da Fase 3 |
+| 11b | Histórico de notificações, DLQ consultável, métricas de eventos | 🟡 | ✅ DLQ e outbox estacionado consultáveis/reprocessáveis, com gauges e `WARN` (A02). Falta: histórico de notificações (B02) e métricas de publicação/falhas (A08) |
 | 11c | Push real | 🟡 | Contrato `PushGateway` pronto; implementação (FCM) na Fase 7 |
 | 11d | Retenção de `outbox_events` e `notification_deliveries` | 🟡 | Crescem sem limpeza; manter entregas pelo menos o tempo da janela de reentrega |
-| 11e | Linha "venenosa" no outbox e DLQ sem consumidor/alerta | 🟡 | ✅ Outbox: teto de 5 tentativas com espera exponencial e `parked_at` (A01). Falta: DLQ e linhas estacionadas consultáveis/reprocessáveis, com alerta (A02) |
+| 11e | Linha "venenosa" no outbox e DLQ sem consumidor/alerta | 🟡 | ✅ Outbox: teto de 5 tentativas com espera exponencial e `parked_at` (A01). ✅ DLQ e linhas estacionadas consultáveis/reprocessáveis, com alerta (A02) |
 | 11f | Timeouts/autenticação/TLS do SMTP | 🟡 | Sem `mail.smtp.timeout`/`connectiontimeout`; um SMTP travado pode prender a thread do consumidor |
 | 11g | `LoggingPushGateway` registra nome e valor em INFO | 🟢 | Dado pessoal em log (LGPD); trocar por userId/DEBUG |
 | 12 | Templates finais de e-mail | 🟢 | Specs 04/05 |
@@ -51,7 +51,7 @@ A **ordem de execução** destes itens está na [esteira](../05-proximos-passos/
 | # | Item | Prio | Detalhe |
 |---|---|---|---|
 | 22 | CI/CD com a suíte rodando | 🟡 | ✅ CI existe (`.github/workflows/ci.yml`, `./mvnw -B verify` em push para `main` e `dev` e em PRs; esteira E01). Falta CD |
-| 23 | Métricas (Micrometer), dashboards, alertas | 🟡 | Só existem `X-Request-Id` e log com correlação; nenhum `MeterRegistry` no código |
+| 23 | Métricas (Micrometer), dashboards, alertas | 🟡 | Primeiros gauges no A02 (outbox pendente/estacionado, DLQ); falta exportar (Prometheus) e dashboards (G04) e as métricas do A08 |
 | 24 | Dockerfile / Compose da aplicação | 🟡 | `docker-compose.yml` sobe Postgres, RabbitMQ e Mailpit; falta a aplicação (Dockerfile) |
 | 25 | Cobertura de testes (JaCoCo) | 🟢 | Sem relatório |
 | 26 | `JAVA_HOME` não definido na máquina de dev | 🟢 | Build usa o JBR do IntelliJ (ver [guia](../07-guias/como-rodar-e-testar.md)); documentar/definir JDK 21 |
