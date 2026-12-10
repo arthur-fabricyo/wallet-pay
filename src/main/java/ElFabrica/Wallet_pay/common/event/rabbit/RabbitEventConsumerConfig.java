@@ -2,6 +2,8 @@ package ElFabrica.Wallet_pay.common.event.rabbit;
 
 import ElFabrica.Wallet_pay.common.event.DomainEvent;
 import ElFabrica.Wallet_pay.common.event.EventHandler;
+import ElFabrica.Wallet_pay.common.event.EventMetrics;
+import java.time.Duration;
 import ElFabrica.Wallet_pay.common.web.RequestIdFilter;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,11 +35,14 @@ public class RabbitEventConsumerConfig implements RabbitListenerConfigurer {
     private final List<EventHandler> handlers;
     private final JsonMapper jsonMapper;
     private final RabbitTopology topology;
+    private final EventMetrics metrics;
 
-    public RabbitEventConsumerConfig(List<EventHandler> handlers, JsonMapper jsonMapper, RabbitTopology topology) {
+    public RabbitEventConsumerConfig(List<EventHandler> handlers, JsonMapper jsonMapper, RabbitTopology topology,
+                                     EventMetrics metrics) {
         this.handlers = handlers;
         this.jsonMapper = jsonMapper;
         this.topology = topology;
+        this.metrics = metrics;
     }
 
     @Bean
@@ -84,15 +89,23 @@ public class RabbitEventConsumerConfig implements RabbitListenerConfigurer {
                 event = jsonMapper.readValue(message.getBody(), DomainEvent.class);
             } catch (RuntimeException e) {
                 // A malformed message will never become valid: skip retries, go straight to the DLQ.
+                metrics.handled(handler.consumerName(), handler.eventType(), EventMetrics.HandleOutcome.UNREADABLE,
+                        Duration.ZERO);
                 throw new AmqpRejectAndDontRequeueException("Unreadable event message", e);
             }
             String previous = MDC.get(RequestIdFilter.MDC_KEY);
             if (event.requestId() != null) {
                 MDC.put(RequestIdFilter.MDC_KEY, event.requestId());
             }
+            long started = System.nanoTime();
+            boolean success = false;
             try {
                 handler.handle(event);
+                success = true;
             } finally {
+                metrics.handled(handler.consumerName(), handler.eventType(),
+                        success ? EventMetrics.HandleOutcome.SUCCESS : EventMetrics.HandleOutcome.FAILURE,
+                        Duration.ofNanos(System.nanoTime() - started));
                 if (previous != null) {
                     MDC.put(RequestIdFilter.MDC_KEY, previous);
                 } else {

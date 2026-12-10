@@ -3,6 +3,7 @@ package ElFabrica.Wallet_pay.common.event;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -38,14 +39,16 @@ public class OutboxPublisherJob {
     private final EventPublisher publisher;
     private final Clock clock;
     private final OutboxProperties properties;
+    private final EventMetrics metrics;
 
     public OutboxPublisherJob(JdbcClient jdbcClient, JsonMapper jsonMapper, EventPublisher publisher, Clock clock,
-                              OutboxProperties properties) {
+                              OutboxProperties properties, EventMetrics metrics) {
         this.jdbcClient = jdbcClient;
         this.jsonMapper = jsonMapper;
         this.publisher = publisher;
         this.clock = clock;
         this.properties = properties;
+        this.metrics = metrics;
     }
 
     /**
@@ -62,19 +65,23 @@ public class OutboxPublisherJob {
             try {
                 event = toEvent(row);
             } catch (RuntimeException e) {
-                park(row, e);
+                park(row, e, EventMetrics.ParkReason.UNREADABLE);
                 continue;
             }
 
+            long started = System.nanoTime();
             try {
                 publisher.publish(event);
             } catch (RuntimeException e) {
+                metrics.publishFailed(row.eventType(), Duration.ofNanos(System.nanoTime() - started));
                 recordFailure(row, e);
                 release(rows.subList(i + 1, rows.size()));
                 break;
             }
+            Duration publishDuration = Duration.ofNanos(System.nanoTime() - started);
 
             markPublished(row.id());
+            metrics.published(row.eventType(), publishDuration, Duration.between(row.createdAt(), clock.instant()));
             published++;
         }
         return published;
@@ -134,7 +141,7 @@ public class OutboxPublisherJob {
     private void recordFailure(OutboxRow row, RuntimeException e) {
         int attempts = row.attempts() + 1;
         if (attempts >= properties.maxAttempts()) {
-            park(row, e);
+            park(row, e, EventMetrics.ParkReason.MAX_ATTEMPTS);
             return;
         }
         Instant retryAt = clock.instant().plus(properties.backoffAfter(attempts));
@@ -152,7 +159,8 @@ public class OutboxPublisherJob {
                 row.id(), attempts, properties.maxAttempts(), retryAt, e.toString());
     }
 
-    private void park(OutboxRow row, RuntimeException e) {
+    private void park(OutboxRow row, RuntimeException e, EventMetrics.ParkReason reason) {
+        metrics.parked(row.eventType(), reason);
         Instant now = clock.instant();
         jdbcClient.sql("""
                         update outbox_events

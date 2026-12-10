@@ -36,6 +36,7 @@ class ActuatorSamePortSecurityIntegrationTest {
     void operationalEndpointsAreDenied() throws Exception {
         mockMvc.perform(get("/actuator/outbox")).andExpect(status().isForbidden());
         mockMvc.perform(get("/actuator/deadletters")).andExpect(status().isForbidden());
+        mockMvc.perform(get("/actuator/metrics")).andExpect(status().isForbidden());
         mockMvc.perform(post("/actuator/outbox/00000000-0000-0000-0000-000000000000"))
                 .andExpect(status().isForbidden());
     }

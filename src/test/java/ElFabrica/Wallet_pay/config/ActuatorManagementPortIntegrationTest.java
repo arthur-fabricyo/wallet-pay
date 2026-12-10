@@ -48,6 +48,8 @@ class ActuatorManagementPortIntegrationTest {
 
         assertThat(send("GET", managementPort, "/actuator/deadletters").statusCode()).isEqualTo(200);
         assertThat(send("GET", managementPort, "/actuator/health").statusCode()).isEqualTo(200);
+        assertThat(send("GET", managementPort, "/actuator/metrics/walletpay.outbox.pending").statusCode())
+                .isEqualTo(200);
         assertThat(send("POST", managementPort, "/actuator/outbox/" + java.util.UUID.randomUUID()).statusCode())
                 .isEqualTo(404);
     }
@@ -56,5 +58,6 @@ class ActuatorManagementPortIntegrationTest {
     void operationalEndpointsAreNotOnTheApiPort() throws Exception {
         assertThat(send("GET", serverPort, "/actuator/outbox").statusCode()).isIn(401, 404);
         assertThat(send("GET", serverPort, "/actuator/deadletters").statusCode()).isIn(401, 404);
+        assertThat(send("GET", serverPort, "/actuator/metrics").statusCode()).isIn(401, 404);
     }
 }

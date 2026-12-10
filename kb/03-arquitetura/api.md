@@ -35,6 +35,7 @@ Decisão do A02 (2026-12-09): actuator interno em vez de papel de admin.
 |---|---|---|
 | `GET` | `/actuator/outbox[?limit=n]` | Pendentes, estacionados, idade do pendente mais antigo e até `n` (50, máx. 500) linhas estacionadas com tentativas e último erro |
 | `POST` | `/actuator/outbox/{id}` | Devolve uma linha estacionada à fila (zera tentativas); 404 se não estiver estacionada |
+| `GET` | `/actuator/metrics[/{nome}]` | Métricas Micrometer (ex.: `walletpay.outbox.delay`, `walletpay.events.handled`) |
 | `GET` | `/actuator/deadletters` | Filas de mortas (uma por handler) e quantas mensagens têm |
 | `GET` | `/actuator/deadletters/{fila}[?limit=n]` | Mostra até `n` mensagens sem retirá-las: `eventId`, tipo, agregado, `requestId`, motivo e nº de mortes (sem payload) |
 | `POST` | `/actuator/deadletters/{fila}` (corpo opcional `{"limit": n}`) | Reenvia até `n` mensagens para a fila do handler, removendo cada uma só após confirmação do broker |
