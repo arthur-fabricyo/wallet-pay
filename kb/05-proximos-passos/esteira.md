@@ -40,7 +40,7 @@ O motor vai reagir a eventos; um outbox travado ou um evento sem origem comprome
 | A01 | Outbox resiliente: teto de tentativas, estado "estacionado" para linha venenosa, parse dentro do `try`, não segurar transação/locks durante o I/O do broker | Uma linha ruim bloqueia a fila inteira para sempre (#11e, #28) | — | P | ✅ |
 | A02 | DLQ consultável e reprocessável, com alerta (log/métrica) | Mensagens na DLQ hoje ficam invisíveis (#11b, #11e) | A01 | P | ✅ |
 | A03 | Retenção de `outbox_events` e `notification_deliveries` | Crescem sem limpeza (#11d) | A01 | R | ✅ |
-| A04 | Agendador com pool de threads e padrão de job seguro para várias instâncias | Pool padrão tem 1 thread: um job lento atrasa o publicador do outbox (#31) | — | P | ⬜ |
+| A04 | Agendador com pool de threads e padrão de job seguro para várias instâncias | Pool padrão tem 1 thread: um job lento atrasa o publicador do outbox (#31) | — | P | ✅ |
 | A05 | Evento de depósito e evento de dinheiro recebido (`MoneyReceived`/`DepositCompleted`; avaliar `BalanceUpdated`) | Depósito não emite evento; "quando entrar dinheiro" não tem gatilho (backlog Fase 3) | A01 | P | ⬜ |
 | A06 | Origem da operação: quem iniciou (usuário × automação) no evento e em `transactions` | Transferência feita por automação emite `TransferCompleted` idêntico ao manual → risco de cascata entre regras (#29) | A05 | P | ⬜ |
 | A07 | Auditoria com ator `SYSTEM` (e ator explícito em jobs/consumidores) | `AuditActorType.SYSTEM` existe mas o `AuditLogger` só grava `USER`/`ANONYMOUS` (#30) | — | R | ⬜ |

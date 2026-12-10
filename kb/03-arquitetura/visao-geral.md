@@ -18,9 +18,10 @@ ElFabrica.Wallet_pay
 │   │   └── rabbit/   adaptador RabbitMQ — único lugar onde AMQP é permitido (ArchitectureBoundaryTest)
 │   ├── email/        EmailSender (porta) + SmtpEmailSender
 │   ├── idempotency/  Idempotency-Key, hash do payload, job de limpeza
+│   ├── worker/       grupos de workers (schedulers por grupo) e SingleInstanceJobLock (advisory lock)
 │   ├── money/        Money (parse/format), InvalidAmountException
 │   └── web/          RequestIdFilter (X-Request-Id + MDC)
-└── config/        Security, Clock, Resilience (retry), HttpClient (timeouts), OpenAPI, Scheduling
+└── config/        Security, Clock, Resilience (retry), HttpClient (timeouts), OpenAPI
 ```
 
 Módulo previsto para a Fase 4: `automation/` (`docs/core.md` §6).
@@ -44,7 +45,7 @@ de JPA: `audit_events`, `idempotency_keys`, `outbox_events`, `notification_prefe
 ```text
 UseCase (@Transactional)
   └─ OutboxRecorder.record     grava em outbox_events na mesma transação (MANDATORY)
-OutboxPublisherJob (@Scheduled, 2 s)
+OutboxWorkers (2 workers em paralelo, cada um a cada 2 s) → OutboxPublisherJob
   └─ reserva (1 comando)      até 100 pendentes com available_at <= agora, for update skip locked, available_at += 1 min
   └─ fora de transação        publica cada um, espera confirmação do broker, marca published_at
                               falha: attempts+1, nova tentativa em 5 s, 10 s, 20 s… (teto 5 min); 5ª falha → parked_at
@@ -89,6 +90,11 @@ Detalhes do núcleo financeiro em [operações de saldo](operacoes-de-saldo.md).
    usuário final em português com acento; código e logs em inglês (T31).
 8. **Operação de negócio nunca depende do broker:** só grava no outbox; publicação e consumo ficam atrás das portas de
    `common/event`.
+9. **Tarefas em segundo plano rodam em grupos de workers** (`common/worker`, `walletpay.workers.*`), cada grupo com
+   threads próprias e nomeadas: `outbox-worker-N` (2) publica o outbox; `maintenance-worker-N` (1) roda monitor e
+   limpezas. Todo `@Scheduled` declara `scheduler = WorkersConfig.MAINTENANCE` (ou outro grupo). Tarefa que só pode rodar
+   em uma instância por vez (limpezas diárias) usa `SingleInstanceJobLock` (advisory lock do Postgres; a outra instância
+   pula a execução). No desligamento, os workers esperam até 30 s as tarefas em curso.
 
 ## Stack e dependências
 
@@ -98,7 +104,7 @@ Testes: JUnit 5, AssertJ, Awaitility, Testcontainers 2.0.5 (`postgres:16-alpine`
 CI: GitHub Actions.
 
 **Ainda não presentes** (previstos no roadmap): Redis, Micrometer/Prometheus/Grafana, CD, provedor de e-mail transacional,
-push real, ShedLock ou lock distribuído para jobs.
+push real. (Lock de jobs entre instâncias: advisory lock do Postgres, sem ShedLock.)
 
 ## Segurança HTTP
 
