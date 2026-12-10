@@ -71,6 +71,9 @@ Eventos emitidos (todos com `aggregate_id` = id da transação, gravados na mesm
 | `MoneyReceived` | dinheiro entrou numa carteira (depósito ou transferência) — gatilho de "quando entrar dinheiro" | `transactionId`, `source` (`DEPOSIT`/`TRANSFER`), `receiverUserId`, `receiverWalletId`, `senderUserId` (nulo no depósito), `amount`, `currency`, `balanceAfter` |
 
 `balanceAfter` é o saldo logo após a operação (retrato, não o saldo atual). `BalanceUpdated` não existe (avaliado no A05).
+Os três eventos levam também `initiatedBy` (`USER`/`AUTOMATION`) e `automationRuleId` (A06), vindos do
+`OperationOrigin` da operação. A API sempre usa `OperationOrigin.user()`; só código interno (motor da Fase 4) pode passar
+`OperationOrigin.automation(ruleId)` em `TransferCommand`. O depósito é sempre `USER`.
 Configuração em `walletpay.events.outbox.*` (`OutboxProperties`). Handlers rodam sem `SecurityContext`; o `requestId` do evento vai para o MDC.
 
 ## Fluxo de uma requisição

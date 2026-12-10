@@ -42,7 +42,7 @@ O motor vai reagir a eventos; um outbox travado ou um evento sem origem comprome
 | A03 | Retenção de `outbox_events` e `notification_deliveries` | Crescem sem limpeza (#11d) | A01 | R | ✅ |
 | A04 | Agendador com pool de threads e padrão de job seguro para várias instâncias | Pool padrão tem 1 thread: um job lento atrasa o publicador do outbox (#31) | — | P | ✅ |
 | A05 | Evento de depósito e evento de dinheiro recebido (`MoneyReceived`/`DepositCompleted`; avaliar `BalanceUpdated`) | Depósito não emite evento; "quando entrar dinheiro" não tem gatilho (backlog Fase 3) | A01 | P | ✅ |
-| A06 | Origem da operação: quem iniciou (usuário × automação) no evento e em `transactions` | Transferência feita por automação emite `TransferCompleted` idêntico ao manual → risco de cascata entre regras (#29) | A05 | P | ⬜ |
+| A06 | Origem da operação: quem iniciou (usuário × automação) no evento e em `transactions` | Transferência feita por automação emite `TransferCompleted` idêntico ao manual → risco de cascata entre regras (#29) | A05 | P | ✅ |
 | A07 | Auditoria com ator `SYSTEM` (e ator explícito em jobs/consumidores) | `AuditActorType.SYSTEM` existe mas o `AuditLogger` só grava `USER`/`ANONYMOUS` (#30) | — | R | ⬜ |
 | A08 | Métricas de eventos com Micrometer (publicados, falhas, atraso do outbox, DLQ) | "Métricas e logs" da Fase 3 não foram feitos (#11b, #23) | A01, A02 | P | ⬜ |
 | A09 | Medir a duração da transação interna das operações de saldo | Risco registrado: cresce a cada checagem; medir antes da Fase 4 | A08 | R | ⬜ |
@@ -87,7 +87,7 @@ Escopo mínimo (D6) e categorias (D5) ainda **em discussão**; as fatias abaixo 
 | F4-00 | ❓ Fechar D5 (categorias) e D6 (escopo mínimo); design doc e plano da Fase 4 | Define gatilhos, condições e ações da primeira versão | — | D | 🟡 |
 | F4-01 | Modelo de regra e cadastro: criar, editar, pausar, retomar, excluir; validação; auditoria das alterações | `core.md` §2 | F4-00, A07 | D | ⬜ |
 | F4-02 | Avaliador por evento ("dinheiro recebido") + ação "avisar" + histórico de execuções + idempotência por (regra, evento) | Primeira regra ponta a ponta (marco M3) | F4-01, A05, B01 | D | ⬜ |
-| F4-03 | Ação "transferir" (valor fixo e percentual), revalidada antes de executar e pelo padrão de operações de saldo; proteção contra cascata | Ação que move dinheiro | F4-02, A06, C04 | D | ⬜ |
+| F4-03 | Ação "transferir" (valor fixo e percentual), revalidada antes de executar e pelo padrão de operações de saldo; proteção contra cascata (usar `initiatedBy`/`automationRuleId` dos eventos, A06) | Ação que move dinheiro | F4-02, A06, C04 | D | ⬜ |
 | F4-04 | Condições compostas (todas verdadeiras) sobre valor e saldo, inclusive "saldo após a operação" | Exemplos de `core.md` §2 | F4-03 | P | ⬜ |
 | F4-05 | Agendamento e recorrência (ex.: todo dia 5), seguro com várias instâncias | `core.md` §8 | F4-03, A04 | D | ⬜ |
 | F4-06 | Limites de valor e frequência por regra; confirmação do usuário quando exigida | `core.md` §2; specs 12/14 deixaram para a Fase 4 | F4-03, D03 | D | ⬜ |
