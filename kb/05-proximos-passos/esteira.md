@@ -54,7 +54,7 @@ O motor vai reagir a eventos; um outbox travado ou um evento sem origem comprome
 | B01 | Notificação de depósito / dinheiro recebido | Primeiro uso do evento de A05. Atenção: o destinatário de transferência já é notificado por `TransferCompleted`; consumir `MoneyReceived` só com `source = DEPOSIT` (ou migrar) para não notificar em dobro | A05 | P | ✅ |
 | B02 | Histórico de notificações (tabela + `GET /notifications`) | `core.md` §3.6; hoje só existe o controle de entrega (#11b) | — | D | ✅ |
 | B03 | Preferências por tipo de notificação e frequência | `core.md` §3.6 pede; hoje só por canal | B02 | P | ✅ |
-| B04 | Migrar verificação de e-mail e recuperação de senha para o `EmailSender` | Tokens ainda vão para o log (#11) | B05 | P | ⬜ |
+| B04 | Migrar verificação de e-mail e recuperação de senha para o `EmailSender` | Tokens ainda vão para o log (#11) | B05 | P | ✅ |
 | B05 | SMTP com timeouts, autenticação e TLS configuráveis | SMTP travado prende a thread do consumidor (#11f) | — | R | ✅ |
 | B06 | Templates finais de e-mail | Specs 04/05 (#12) | B04 | P | ⬜ |
 | B07 | Correções menores da revisão da Fase 3: push stub sem dado pessoal em INFO; usuário desconhecido não derruba a notificação do outro lado; `displayName` remove U+0085/U+2028/U+2029; trocar `Thread.sleep` dos testes | Achados "minor" da revisão final (#11g, #32) | — | R | ✅ |

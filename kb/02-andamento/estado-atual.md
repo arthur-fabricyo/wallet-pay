@@ -35,8 +35,8 @@ Lista completa de rotas: [api.md](../03-arquitetura/api.md).
 
 ## Limitações conhecidas hoje
 
-- E-mails de verificação e recuperação **ainda são simulados**: o token é escrito no log (`LoggingEmailVerificationSender`,
-  `LoggingPasswordRecoverySender`). O `EmailSender` compartilhado já existe; falta migrá-los.
+- E-mails de verificação e recuperação saem por SMTP (B04), com link para o front-end (`WALLETPAY_APP_BASE_URL`, que
+  ainda não existe) e o código. Textos ainda provisórios (templates finais no B06); provedor de produção em aberto.
 - Push é um stub (`LoggingPushGateway`): a entrega real vem com o app Android (Fase 7).
 - Eventos emitidos: `TransferCompleted`, `DepositCompleted` e `MoneyReceived` (A05). As notificações consomem
   `TransferCompleted` (remetente e destinatário) e `MoneyReceived` com `source = DEPOSIT` (depósito confirmado, B01). Transações e eventos registram quem iniciou a operação

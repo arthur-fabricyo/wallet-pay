@@ -44,6 +44,7 @@ Para recriar do zero (ex.: migration alterada): `docker compose down -v`.
 | `SPRING_MAIL_SSL` | `false` — `true` para TLS direto (porta 465) |
 | `SPRING_MAIL_CONNECTION_TIMEOUT` / `SPRING_MAIL_TIMEOUT` / `SPRING_MAIL_WRITE_TIMEOUT` | `5000` / `10000` / `10000` ms |
 | `WALLETPAY_EMAIL_FROM` | `no-reply@walletpay.local` |
+| `WALLETPAY_APP_BASE_URL` | `http://localhost:3000` — base dos links de verificação de e-mail e de redefinição de senha |
 
 Limites de operação: `walletpay.limits.*` em `application.properties` (ver [operações de saldo](../03-arquitetura/operacoes-de-saldo.md)).
 
