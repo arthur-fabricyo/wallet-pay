@@ -31,7 +31,7 @@ A **ordem de execução** destes itens está na [esteira](../05-proximos-passos/
 | 11 | Migrar verificação/recuperação de senha para o `EmailSender` | 🟡 | `EmailSender` SMTP compartilhado já existe (Fase 3); `LoggingEmailVerificationSender`/`LoggingPasswordRecoverySender` ainda só escrevem em log. Provedor transacional de produção também em aberto |
 | 11b | Histórico de notificações, DLQ consultável, métricas de eventos | 🟡 | ✅ DLQ e outbox estacionado consultáveis/reprocessáveis, com gauges e `WARN` (A02). Falta: histórico de notificações (B02) e métricas de publicação/falhas (A08) |
 | 11c | Push real | 🟡 | Contrato `PushGateway` pronto; implementação (FCM) na Fase 7 |
-| 11d | Retenção de `outbox_events` e `notification_deliveries` | 🟡 | Crescem sem limpeza; manter entregas pelo menos o tempo da janela de reentrega |
+| 11d | Retenção de `outbox_events` e `notification_deliveries` | ✅ | Resolvido no A03: `EventRetentionJob` diário apaga outbox publicado há mais de 30 dias e entregas com mais de 90 dias (`walletpay.events.retention.*`). Reprocessar da DLQ uma mensagem com mais de 90 dias pode notificar em dobro |
 | 11e | Linha "venenosa" no outbox e DLQ sem consumidor/alerta | 🟡 | ✅ Outbox: teto de 5 tentativas com espera exponencial e `parked_at` (A01). ✅ DLQ e linhas estacionadas consultáveis/reprocessáveis, com alerta (A02) |
 | 11f | Timeouts/autenticação/TLS do SMTP | 🟡 | Sem `mail.smtp.timeout`/`connectiontimeout`; um SMTP travado pode prender a thread do consumidor |
 | 11g | `LoggingPushGateway` registra nome e valor em INFO | 🟢 | Dado pessoal em log (LGPD); trocar por userId/DEBUG |

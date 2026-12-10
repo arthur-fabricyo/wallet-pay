@@ -20,8 +20,9 @@ PostgreSQL 16, esquema controlado por Flyway (`src/main/resources/db/migration`)
 | V12 | `create_notification_preferences` | `notification_preferences` (Fase 3) |
 | V13 | `create_notification_deliveries` | `notification_deliveries` (Fase 3) |
 | V14 | `add_outbox_retry_and_parking` | `outbox_events.available_at` e `parked_at`; índice parcial `idx_outbox_events_pending` (A01) |
+| V15 | `add_retention_indexes` | Índices `idx_outbox_events_published_at` (parcial) e `idx_notification_deliveries_delivered_at` (A03) |
 
-Próxima versão livre: **V15**. Convenção: `V<n>__<verbo_objeto>.sql`; constraints nomeadas `fk_`, `uk_`, `ck_`, `idx_`.
+Próxima versão livre: **V16**. Convenção: `V<n>__<verbo_objeto>.sql`; constraints nomeadas `fk_`, `uk_`, `ck_`, `idx_`.
 
 ## Tabelas de negócio
 
@@ -58,11 +59,12 @@ outbox_events (sem FK; aggregate_id = id do agregado, ex.: transação)
 - **outbox_events:** `id` (= `eventId`), `event_type`, `aggregate_id`, `payload JSONB`, `request_id`, `created_at`,
   `published_at` (nulo = pendente), `attempts`, `last_error`, `available_at` (quando pode ser pega de novo: espera entre
   tentativas ou reserva de quem está publicando), `parked_at` (desistência: teto de tentativas ou linha ilegível).
-  Sem limpeza (pendência #11d).
+  Publicadas há mais de 30 dias são apagadas pelo `EventRetentionJob` (03h30, America/Sao_Paulo); pendentes e
+  estacionadas nunca são apagadas por idade.
 - **notification_preferences:** (`user_id`, `channel`) único, `enabled`, timestamps; `ON DELETE CASCADE` em `users`.
   Sem linha = padrão do canal (push ligado, e-mail desligado).
 - **notification_deliveries:** (`event_id`, `user_id`, `channel`) único, `delivered_at`. Garante entrega única por canal
-  na reentrega; não é histórico de notificações.
+  na reentrega; não é histórico de notificações. Apagadas após 90 dias pelo `EventRetentionJob`.
 - **revinfo + `*_aud`:** histórico do Envers (`rev`, `revtype`); `revinfo` guarda `user_id` e `request_id`.
   `users_aud` não contém `password_hash`.
 
