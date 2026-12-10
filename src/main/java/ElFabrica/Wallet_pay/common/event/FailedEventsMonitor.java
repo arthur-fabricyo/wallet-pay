@@ -1,5 +1,6 @@
 package ElFabrica.Wallet_pay.common.event;
 
+import ElFabrica.Wallet_pay.common.worker.WorkersConfig;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.Map;
@@ -43,7 +44,7 @@ public class FailedEventsMonitor {
     }
 
     @Scheduled(fixedDelayString = "${walletpay.events.monitor.interval:PT1M}",
-            initialDelayString = "${walletpay.events.monitor.interval:PT1M}")
+            initialDelayString = "${walletpay.events.monitor.interval:PT1M}", scheduler = WorkersConfig.MAINTENANCE)
     public void scheduledCheck() {
         check();
     }

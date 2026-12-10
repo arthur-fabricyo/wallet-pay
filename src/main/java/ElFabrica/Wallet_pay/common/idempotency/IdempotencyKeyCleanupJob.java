@@ -1,5 +1,7 @@
 package ElFabrica.Wallet_pay.common.idempotency;
 
+import ElFabrica.Wallet_pay.common.worker.SingleInstanceJobLock;
+import ElFabrica.Wallet_pay.common.worker.WorkersConfig;
 import java.time.Clock;
 import java.time.ZoneOffset;
 import org.slf4j.Logger;
@@ -17,13 +19,20 @@ public class IdempotencyKeyCleanupJob {
 
     private final JdbcClient jdbcClient;
     private final Clock clock;
+    private final SingleInstanceJobLock lock;
 
-    public IdempotencyKeyCleanupJob(JdbcClient jdbcClient, Clock clock) {
+    public IdempotencyKeyCleanupJob(JdbcClient jdbcClient, Clock clock, SingleInstanceJobLock lock) {
         this.jdbcClient = jdbcClient;
         this.clock = clock;
+        this.lock = lock;
     }
 
-    @Scheduled(cron = "0 0 3 * * *", zone = "America/Sao_Paulo")
+    /** Runs on the maintenance workers and on one instance at a time. */
+    @Scheduled(cron = "0 0 3 * * *", zone = "America/Sao_Paulo", scheduler = WorkersConfig.MAINTENANCE)
+    public void scheduledPurge() {
+        lock.runExclusively("idempotency-key-cleanup", this::purgeExpiredKeys);
+    }
+
     public int purgeExpiredKeys() {
         int total = 0;
         int deleted;

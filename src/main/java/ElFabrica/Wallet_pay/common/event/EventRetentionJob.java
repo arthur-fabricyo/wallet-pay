@@ -1,5 +1,7 @@
 package ElFabrica.Wallet_pay.common.event;
 
+import ElFabrica.Wallet_pay.common.worker.SingleInstanceJobLock;
+import ElFabrica.Wallet_pay.common.worker.WorkersConfig;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -12,8 +14,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Deletes old event bookkeeping in small batches: published outbox rows and notification delivery records past their
- * retention. Pending and parked outbox rows are kept whatever their age. Safe to run on several instances (deleting
- * the same rows twice is harmless).
+ * retention. Pending and parked outbox rows are kept whatever their age. Runs on the maintenance workers and on one
+ * instance at a time.
  */
 @Component
 @EnableConfigurationProperties(EventRetentionProperties.class)
@@ -26,19 +28,23 @@ public class EventRetentionJob {
     private final JdbcClient jdbcClient;
     private final Clock clock;
     private final EventRetentionProperties properties;
+    private final SingleInstanceJobLock lock;
 
-    public EventRetentionJob(JdbcClient jdbcClient, Clock clock, EventRetentionProperties properties) {
+    public EventRetentionJob(JdbcClient jdbcClient, Clock clock, EventRetentionProperties properties,
+                             SingleInstanceJobLock lock) {
         this.jdbcClient = jdbcClient;
         this.clock = clock;
         this.properties = properties;
+        this.lock = lock;
     }
 
     public record Result(int outboxEvents, int notificationDeliveries) {
     }
 
-    @Scheduled(cron = "${walletpay.events.retention.cron:0 30 3 * * *}", zone = "America/Sao_Paulo")
+    @Scheduled(cron = "${walletpay.events.retention.cron:0 30 3 * * *}", zone = "America/Sao_Paulo",
+            scheduler = WorkersConfig.MAINTENANCE)
     public void scheduledPurge() {
-        purge();
+        lock.runExclusively("event-retention", this::purge);
     }
 
     public Result purge() {
