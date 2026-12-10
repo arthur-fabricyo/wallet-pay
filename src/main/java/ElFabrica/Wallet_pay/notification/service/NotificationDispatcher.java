@@ -3,6 +3,7 @@ package ElFabrica.Wallet_pay.notification.service;
 import ElFabrica.Wallet_pay.notification.Notification;
 import ElFabrica.Wallet_pay.notification.channel.NotificationChannel;
 import ElFabrica.Wallet_pay.notification.repository.NotificationDeliveryRepository;
+import ElFabrica.Wallet_pay.notification.repository.NotificationHistoryRepository;
 import java.time.Clock;
 import java.util.Comparator;
 import java.util.List;
@@ -19,18 +20,21 @@ public class NotificationDispatcher {
     private final List<NotificationChannel> channels;
     private final NotificationPreferenceService preferences;
     private final NotificationDeliveryRepository deliveries;
+    private final NotificationHistoryRepository history;
     private final Clock clock;
 
     public NotificationDispatcher(
             List<NotificationChannel> channels,
             NotificationPreferenceService preferences,
             NotificationDeliveryRepository deliveries,
+            NotificationHistoryRepository history,
             Clock clock
     ) {
         // Push first: it is the always-on channel and must not wait behind a slower or failing one.
         this.channels = channels.stream().sorted(Comparator.comparing(channel -> channel.type())).toList();
         this.preferences = preferences;
         this.deliveries = deliveries;
+        this.history = history;
         this.clock = clock;
     }
 
@@ -39,6 +43,8 @@ public class NotificationDispatcher {
      * rethrown at the end (with the rest suppressed), so the caller retries and only the pending channels run again.
      */
     public void dispatch(Notification notification) {
+        // History first and regardless of channel preferences: it is the in-app inbox, not a channel.
+        history.record(notification, clock.instant());
         RuntimeException failure = null;
         for (NotificationChannel channel : channels) {
             if (!preferences.isEnabled(notification.userId(), channel.type())) {

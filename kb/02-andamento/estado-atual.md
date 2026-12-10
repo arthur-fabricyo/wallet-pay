@@ -26,7 +26,7 @@ Atualizado em **2026-11-05**.
 - **Notificações (Fase 3):** transferência concluída grava o evento `TransferCompleted` no outbox (mesma transação); um job
   publica no RabbitMQ (atrás de portas `EventPublisher`/`EventHandler`, trocáveis por Kafka); remetente e destinatário recebem
   **push** (porta `PushGateway`, hoje só log) e, se habilitaram, **e-mail** (SMTP com timeouts, login e TLS configuráveis). Preferências por usuário em
-  `GET/PUT /notifications/preferences`.
+  `GET/PUT /notifications/preferences`; histórico em `GET /notifications` (lidas/não lidas, B02).
 - **Confiabilidade:** lock otimista com retentativa, `Idempotency-Key` obrigatório em dinheiro, auditoria
   (`audit_events` + Envers), limites globais/diários/mensais/noturnos/personalizados, catálogo único de erros e `X-Request-Id`.
 
@@ -40,7 +40,7 @@ Lista completa de rotas: [api.md](../03-arquitetura/api.md).
 - Eventos emitidos: `TransferCompleted`, `DepositCompleted` e `MoneyReceived` (A05). As notificações consomem
   `TransferCompleted` (remetente e destinatário) e `MoneyReceived` com `source = DEPOSIT` (depósito confirmado, B01). Transações e eventos registram quem iniciou a operação
   (`initiatedBy` = `USER`/`AUTOMATION`, A06); a API sempre grava `USER`.
-- Sem histórico de notificações. Eventos com falha (outbox estacionado e DLQ) se consultam e reprocessam só pelo actuator na porta de gestão, sem tela.
+- Eventos com falha (outbox estacionado e DLQ) se consultam e reprocessam só pelo actuator na porta de gestão, sem tela.
 - Sem rate limiting (previsto em `core.md` §5, não coberto por nenhuma spec).
 - Sem CD, métricas ou dashboards (CI existe).
 - Uma carteira por usuário, apenas BRL; sem estorno; todas as transações criadas são `COMPLETED` (o banco aceita `FAILED`, mas nada o grava; `PENDING` não passa no check do banco).
