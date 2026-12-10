@@ -29,7 +29,7 @@ A **ordem de execução** destes itens está na [esteira](../05-proximos-passos/
 | # | Item | Prio | Detalhe |
 |---|---|---|---|
 | 11 | Migrar verificação/recuperação de senha para o `EmailSender` | 🟡 | `EmailSender` SMTP compartilhado já existe (Fase 3); `LoggingEmailVerificationSender`/`LoggingPasswordRecoverySender` ainda só escrevem em log. Provedor transacional de produção também em aberto |
-| 11b | Histórico de notificações, DLQ consultável, métricas de eventos | 🟡 | ✅ DLQ e outbox estacionado consultáveis/reprocessáveis, com gauges e `WARN` (A02). Falta: histórico de notificações (B02) e métricas de publicação/falhas (A08) |
+| 11b | Histórico de notificações, DLQ consultável, métricas de eventos | 🟡 | ✅ DLQ e outbox estacionado consultáveis/reprocessáveis, com gauges e `WARN` (A02). Métricas de publicação, falhas e consumo no A08. Falta: histórico de notificações (B02) |
 | 11c | Push real | 🟡 | Contrato `PushGateway` pronto; implementação (FCM) na Fase 7 |
 | 11d | Retenção de `outbox_events` e `notification_deliveries` | ✅ | Resolvido no A03: `EventRetentionJob` diário apaga outbox publicado há mais de 30 dias e entregas com mais de 90 dias (`walletpay.events.retention.*`). Reprocessar da DLQ uma mensagem com mais de 90 dias pode notificar em dobro |
 | 11e | Linha "venenosa" no outbox e DLQ sem consumidor/alerta | 🟡 | ✅ Outbox: teto de 5 tentativas com espera exponencial e `parked_at` (A01). ✅ DLQ e linhas estacionadas consultáveis/reprocessáveis, com alerta (A02) |
@@ -51,7 +51,7 @@ A **ordem de execução** destes itens está na [esteira](../05-proximos-passos/
 | # | Item | Prio | Detalhe |
 |---|---|---|---|
 | 22 | CI/CD com a suíte rodando | 🟡 | ✅ CI existe (`.github/workflows/ci.yml`, `./mvnw -B verify` em push para `main` e `dev` e em PRs; esteira E01). Falta CD |
-| 23 | Métricas (Micrometer), dashboards, alertas | 🟡 | Primeiros gauges no A02 (outbox pendente/estacionado, DLQ); falta exportar (Prometheus) e dashboards (G04) e as métricas do A08 |
+| 23 | Métricas (Micrometer), dashboards, alertas | 🟡 | Gauges no A02 e métricas do fluxo de eventos no A08 (`/actuator/metrics`, porta de gestão). Falta exportar (Prometheus), dashboards e alertas (G04) |
 | 24 | Dockerfile / Compose da aplicação | 🟡 | `docker-compose.yml` sobe Postgres, RabbitMQ e Mailpit; falta a aplicação (Dockerfile) |
 | 25 | Cobertura de testes (JaCoCo) | 🟢 | Sem relatório |
 | 26 | `JAVA_HOME` não definido na máquina de dev | 🟢 | Build usa o JBR do IntelliJ (ver [guia](../07-guias/como-rodar-e-testar.md)); documentar/definir JDK 21 |

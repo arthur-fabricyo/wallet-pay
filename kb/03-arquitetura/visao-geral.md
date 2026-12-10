@@ -60,7 +60,11 @@ Linhas estacionadas (`parked_at`) ficam no banco e mensagens que esgotaram as re
 consultam e reprocessam pelos endpoints `/actuator/outbox` e `/actuator/deadletters` (porta de gestão; porta `DeadLetters`
 com adaptador RabbitMQ). O `FailedEventsMonitor` (a cada 1 min, `walletpay.events.monitor.interval`) publica os gauges
 `walletpay.outbox.pending`, `walletpay.outbox.parked`, `walletpay.outbox.oldest.pending.age` e
-`walletpay.events.dead.letters{queue}` e escreve `WARN` quando um desses números cresce.
+`walletpay.events.dead.letters{queue}` e escreve `WARN` quando um desses números cresce. O `EventMetrics` (A08) conta e
+mede o fluxo: `walletpay.outbox.published{type}`, `walletpay.outbox.publish.failures{type}`,
+`walletpay.outbox.parked.events{type,reason}`, `walletpay.outbox.publish.duration{type,outcome}`, `walletpay.outbox.delay{type}`
+(da gravação à publicação) e `walletpay.events.handled{consumer,type,outcome}` (cada tentativa de entrega). Tags só de
+baixa cardinalidade (nunca ids). Consulta em `/actuator/metrics` na porta de gestão; exportação para Prometheus é o G04.
 
 Eventos emitidos (todos com `aggregate_id` = id da transação, gravados na mesma transação da operação):
 
@@ -116,7 +120,7 @@ Hibernate 7.4.1 + `hibernate-envers`, PostgreSQL 16, RabbitMQ 3, Jackson 3 (`too
 Testes: JUnit 5, AssertJ, Awaitility, Testcontainers 2.0.5 (`postgres:16-alpine`, `rabbitmq:3-management-alpine`, Mailpit).
 CI: GitHub Actions.
 
-**Ainda não presentes** (previstos no roadmap): Redis, Micrometer/Prometheus/Grafana, CD, provedor de e-mail transacional,
+**Ainda não presentes** (previstos no roadmap): Redis, exportação Prometheus + Grafana (o Micrometer já mede, A02/A08), CD, provedor de e-mail transacional,
 push real. (Lock de jobs entre instâncias: advisory lock do Postgres, sem ShedLock.)
 
 ## Segurança HTTP
