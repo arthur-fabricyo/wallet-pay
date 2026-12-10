@@ -55,7 +55,8 @@ Reconstruída a partir do histórico git (`git log`). Datas no formato AAAA-MM-D
 | 12-09 | Esteira A01: outbox resiliente (reserva com prazo, publicação fora de transação, teto de tentativas, `parked_at`) | PR #6 |
 | 12-09 | Esteira A02: outbox estacionado e DLQ consultáveis e reprocessáveis pelo actuator na porta de gestão; gauges e alerta em log | PR #8 |
 | 12-10 | Esteira A03: retenção diária de eventos publicados (30 dias) e registros de entrega (90 dias) | PR #9 |
-| 12-10 | Esteira A04: workers por grupo (outbox ×2 em paralelo, manutenção ×1) e limpezas em uma instância só (advisory lock) | PR A04 |
+| 12-10 | Esteira A04: workers por grupo (outbox ×2 em paralelo, manutenção ×1) e limpezas em uma instância só (advisory lock) | PR #11 |
+| 12-10 | Esteira A05: eventos `DepositCompleted` e `MoneyReceived` (depósito e transferência) | PR A05 |
 | 12-10 | Decisão T31: texto para o usuário com acento; código e logs em inglês | — |
 
 ## Hoje (2026-11-05)

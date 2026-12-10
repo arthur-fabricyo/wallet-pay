@@ -129,7 +129,7 @@ class CreateDepositUseCaseTest {
             IdempotencyService idempotencyService,
             AuditLogger auditLogger
     ) {
-        return new CreateDepositUseCase(walletRepository, transactionRepository, CLOCK, idempotencyService, auditLogger, new PermissiveOperationLimitService());
+        return new CreateDepositUseCase(walletRepository, transactionRepository, CLOCK, idempotencyService, auditLogger, new PermissiveOperationLimitService(), new ElFabrica.Wallet_pay.support.RecordingOutboxRecorder(), tools.jackson.databind.json.JsonMapper.builder().build());
     }
 
     private static WalletEntity wallet(UUID userId, String balance) {

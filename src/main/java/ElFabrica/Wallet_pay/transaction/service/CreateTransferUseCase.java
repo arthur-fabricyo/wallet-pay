@@ -12,6 +12,7 @@ import ElFabrica.Wallet_pay.common.idempotency.RequestHash;
 import ElFabrica.Wallet_pay.common.money.Money;
 import ElFabrica.Wallet_pay.transaction.domain.TransactionDescription;
 import ElFabrica.Wallet_pay.transaction.domain.TransactionEntity;
+import ElFabrica.Wallet_pay.transaction.event.MoneyReceivedEvent;
 import ElFabrica.Wallet_pay.transaction.event.TransferCompletedEvent;
 import ElFabrica.Wallet_pay.transaction.repository.TransactionRepository;
 import ElFabrica.Wallet_pay.wallet.domain.WalletEntity;
@@ -121,6 +122,8 @@ public class CreateTransferUseCase {
 
         outboxRecorder.record(TransferCompletedEvent.of(
                 transaction, command.senderUserId(), command.receiverUserId(), jsonMapper, now));
+        outboxRecorder.record(MoneyReceivedEvent.fromTransfer(
+                transaction, command.receiverUserId(), receiverWallet, command.senderUserId(), jsonMapper, now));
 
         return new TransferResult(
                 transaction.getId(),
