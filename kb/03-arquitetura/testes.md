@@ -43,5 +43,5 @@ Contagem estática: 48 classes com testes em `src/test`. Rode `./mvnw test` para
 - Sem relatório de cobertura (JaCoCo).
 - Sem testes de carga/desempenho.
 - Dois testes usam `Thread.sleep` para provar ausência de efeito (pendência #32).
-- Exceção à regra "sem Mockito": `TransferNotificationIntegrationTest` usa `@MockitoSpyBean` (pendência #37).
+- Mockito é permitido (T29, 2026-12-09); os fakes por subclasse ou `Proxy` existentes continuam válidos.
 - Fase 4: testes de reentrega/duplicidade por (regra, evento), concorrência das ações de saldo e agendamento com `MutableClock`.

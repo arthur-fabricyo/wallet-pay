@@ -72,7 +72,7 @@ Itens que não estavam registrados. Os quatro primeiros afetam diretamente o mot
 | 34 | Enums aceitam valores que o banco rejeita | 🟢 | `TransactionType` tem `WITHDRAW`/`REFUND`/`FEE` (check só aceita `TRANSFER`/`DEPOSIT`); `TransactionStatus.PENDING` (ver #14) |
 | 35 | Validação só no DTO | 🟡 | `CreateTransferUseCase` não valida `receiverUserId` nulo (NPE no hash) nem descrição > 255 (vira `DATA_CONFLICT` sem auditoria). `WalletController.updateMyLimits` não tem `@Valid`. Chamadas internas (motor) não passam pelos DTOs |
 | 36 | `ErrorCode.error()` só conhece alguns status | 🟢 | Um código com 429 lançaria `IllegalStateException`; ajustar antes do rate limiting. `ErrorCodeTest` fixa o catálogo exato |
-| 37 | Decisão T31 contrariada na Fase 3 | 🟢 | T29 resolvida (2026-12-09: Mockito permitido). Falta T31: notificações têm acento (T31: textos sem acento). Decidir e alinhar |
+| 37 | Mensagens de erro da API sem acento | 🟢 | T29 (2026-12-09: Mockito permitido) e T31 (2026-12-10: texto para o usuário com acento) decididas. Falta acentuar as mensagens de erro e textos de e-mail de verificação/recuperação (esteira C01) |
 | 38 | Dois prefixos de configuração | 🟢 | `wallet-pay.*` (JWT, CNPJ, TTLs) e `walletpay.*` (limites, eventos, e-mail) |
 
 ## Riscos a acompanhar
