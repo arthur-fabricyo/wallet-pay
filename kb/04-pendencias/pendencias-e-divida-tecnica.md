@@ -28,7 +28,7 @@ A **ordem de execução** destes itens está na [esteira](../05-proximos-passos/
 
 | # | Item | Prio | Detalhe |
 |---|---|---|---|
-| 11 | Migrar verificação/recuperação de senha para o `EmailSender` | 🟡 | `EmailSender` SMTP compartilhado já existe (Fase 3); `LoggingEmailVerificationSender`/`LoggingPasswordRecoverySender` ainda só escrevem em log. Provedor transacional de produção também em aberto |
+| 11 | Migrar verificação/recuperação de senha para o `EmailSender` | ✅ | `SmtpEmailVerificationSender`/`SmtpPasswordRecoverySender` enviam depois do commit via `AfterCommitEmailSender`; o token não vai mais para o log (B04). Provedor transacional de produção segue em aberto |
 | 11b | Histórico de notificações, DLQ consultável, métricas de eventos | ✅ | ✅ DLQ e outbox estacionado consultáveis/reprocessáveis, com gauges e `WARN` (A02). Métricas de publicação, falhas e consumo no A08. Histórico de notificações no B02 |
 | 11c | Push real | 🟡 | Contrato `PushGateway` pronto; implementação (FCM) na Fase 7 |
 | 11d | Retenção de `outbox_events` e `notification_deliveries` | ✅ | Resolvido no A03: `EventRetentionJob` diário apaga outbox publicado há mais de 30 dias e entregas com mais de 90 dias (`walletpay.events.retention.*`). Reprocessar da DLQ uma mensagem com mais de 90 dias pode notificar em dobro |
@@ -75,6 +75,7 @@ Itens que não estavam registrados. Os quatro primeiros afetam diretamente o mot
 | 37 | Mensagens de erro da API sem acento | 🟢 | T29 (2026-12-09: Mockito permitido) e T31 (2026-12-10: texto para o usuário com acento) decididas. Falta acentuar as mensagens de erro e textos de e-mail de verificação/recuperação (esteira C01) |
 | 38 | Dois prefixos de configuração | 🟢 | `wallet-pay.*` (JWT, CNPJ, TTLs) e `walletpay.*` (limites, eventos, e-mail) |
 | 39 | Retenção do histórico de notificações | 🟢 | `notifications` cresce sem limite (B02). Decidir prazo (ex.: 1 ano) e incluir no `EventRetentionJob` |
+| 40 | Tempo de resposta denuncia e-mail cadastrado | 🟢 | `POST /auth/email-verification/resend` e a recuperação de senha respondem 204 sempre, mas com e-mail cadastrado esperam o SMTP (após o commit, na mesma thread). Enviar de forma assíncrona (B04) |
 
 ## Riscos a acompanhar
 
