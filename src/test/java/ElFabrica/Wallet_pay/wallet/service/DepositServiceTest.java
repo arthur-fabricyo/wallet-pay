@@ -17,7 +17,7 @@ class DepositServiceTest {
     @Test
     void shouldRetryAndThenReturnTheDeposit() {
         FakeCreateDepositUseCase useCase = new FakeCreateDepositUseCase(1);
-        DepositService service = new DepositService(new ResilienceConfig().balanceRetryTemplate(), useCase, new RecordingAuditLogger());
+        DepositService service = new DepositService(new ResilienceConfig().balanceRetryTemplate(), useCase, new RecordingAuditLogger(), new ElFabrica.Wallet_pay.wallet.service.BalanceOperationMetrics(new io.micrometer.core.instrument.simple.SimpleMeterRegistry()));
 
         assertThat(service.deposit(COMMAND).result()).isSameAs(useCase.result);
         assertThat(useCase.calls).isEqualTo(2);
@@ -26,7 +26,7 @@ class DepositServiceTest {
     @Test
     void shouldTranslateExhaustedRetriesIntoBalanceConflict() {
         FakeCreateDepositUseCase useCase = new FakeCreateDepositUseCase(Integer.MAX_VALUE);
-        DepositService service = new DepositService(new ResilienceConfig().balanceRetryTemplate(), useCase, new RecordingAuditLogger());
+        DepositService service = new DepositService(new ResilienceConfig().balanceRetryTemplate(), useCase, new RecordingAuditLogger(), new ElFabrica.Wallet_pay.wallet.service.BalanceOperationMetrics(new io.micrometer.core.instrument.simple.SimpleMeterRegistry()));
 
         assertThatThrownBy(() -> service.deposit(COMMAND))
                 .isInstanceOf(BalanceConflictException.class)

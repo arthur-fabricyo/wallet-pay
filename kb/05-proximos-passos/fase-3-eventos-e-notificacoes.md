@@ -70,7 +70,7 @@ Fase 5 adiciona `BudgetLimitReached`; Fase 6 adiciona `PaymentConfirmed`.
 - **Dupla escrita** se a outbox for ignorada (publicar direto do use case perde consistência).
 - **Ordem de eventos:** at-least-once não garante ordem; consumidores devem tolerar eventos fora de ordem.
 - **Retentativas de saldo (spec 10):** cada tentativa abre nova transação; o evento só pode ser gravado na tentativa que confirma.
-- **Aumento do tempo da transação interna** ao gravar mais linhas — monitorar.
+- **Aumento do tempo da transação interna** ao gravar mais linhas — monitorar. Medido desde o A09 (`walletpay.balance.transaction`; linha de base em [operações de saldo](../03-arquitetura/operacoes-de-saldo.md#métricas-a09)).
 
 ## Perguntas em aberto
 

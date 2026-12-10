@@ -65,6 +65,22 @@ Depósito é igual: `DepositService` → `CreateDepositUseCase`.
 - Metadados nunca contêm senha, hash, token ou documento completo (documento mascarado).
 - Não use `UPDATE`/`DELETE` em massa em entidades auditadas: o Envers não captura.
 
+## Métricas (A09)
+
+`BalanceOperationMetrics`, aplicado na camada externa (`TransferService`, `DepositService`):
+
+- `walletpay.balance.transaction{operation, outcome}`: duração de **cada tentativa** da transação interna, commit incluído.
+  `outcome` = `success`, `rejected` (regra de negócio), `conflict` (lock otimista, vai ser repetida) ou `error`.
+  Com histograma de percentis publicado, para o Prometheus (G04).
+- `walletpay.balance.attempts{operation}`: tentativas por operação (1 = sem retentativa).
+- `walletpay.balance.conflicts.exhausted{operation}`: operações que desistiram após todas as retentativas (viram 409).
+
+**Linha de base (2026-12-10, máquina de dev Windows + Testcontainers, suíte de testes completa):** depósito com média de
+**~31 ms** (máx. 66 ms) e transferência com média de **~70 ms** (máx. 443 ms, puxado pelos testes de concorrência e pelo
+aquecimento da JVM). É só ordem de grandeza: o número que vale é o de produção, em `/actuator/metrics` na porta de
+gestão. Reavaliar quando o motor (Fase 4) começar a chamar estas operações; um aumento grande da média indica checagem
+nova pesada dentro da transação.
+
 ## Checklist para uma nova operação de saldo
 
 - [ ] Camada externa sem `@Transactional` usando `balanceRetryTemplate` + camada interna `@Transactional` em outro bean.
@@ -73,3 +89,4 @@ Depósito é igual: `DepositService` → `CreateDepositUseCase`.
 - [ ] Usar `Money` e `Clock`.
 - [ ] Definir se entra nos limites (e em qual) e em `AuditAction`.
 - [ ] Teste de concorrência com Testcontainers.
+- [ ] Passar a chamada interna por `BalanceOperationMetrics` (`start` → `attempt` → `finish`).

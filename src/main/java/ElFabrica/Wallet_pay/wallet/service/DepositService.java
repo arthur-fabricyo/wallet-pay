@@ -16,15 +16,18 @@ public class DepositService {
     private final RetryTemplate balanceRetryTemplate;
     private final CreateDepositUseCase createDepositUseCase;
     private final AuditLogger auditLogger;
+    private final BalanceOperationMetrics metrics;
 
     public DepositService(
             RetryTemplate balanceRetryTemplate,
             CreateDepositUseCase createDepositUseCase,
-            AuditLogger auditLogger
+            AuditLogger auditLogger,
+            BalanceOperationMetrics metrics
     ) {
         this.balanceRetryTemplate = balanceRetryTemplate;
         this.createDepositUseCase = createDepositUseCase;
         this.auditLogger = auditLogger;
+        this.metrics = metrics;
     }
 
     public IdempotentResult<DepositResult> deposit(DepositCommand command) {
@@ -42,10 +45,14 @@ public class DepositService {
     }
 
     private IdempotentResult<DepositResult> depositWithRetry(DepositCommand command) {
+        BalanceOperationMetrics.Attempts attempts = metrics.start(BalanceOperationMetrics.DEPOSIT);
         try {
-            return balanceRetryTemplate.invoke(() -> createDepositUseCase.deposit(command));
+            return balanceRetryTemplate.invoke(() -> attempts.attempt(() -> createDepositUseCase.deposit(command)));
         } catch (OptimisticLockingFailureException exception) {
+            metrics.conflictsExhausted(BalanceOperationMetrics.DEPOSIT);
             throw new BalanceConflictException("Operacao concorrente na carteira, tente novamente");
+        } finally {
+            attempts.finish();
         }
     }
 
