@@ -7,4 +7,5 @@ public record Notification(UUID eventId, UUID userId, String kind, String title,
 
     public static final String TRANSFER_SENT = "TRANSFER_SENT";
     public static final String TRANSFER_RECEIVED = "TRANSFER_RECEIVED";
+    public static final String DEPOSIT_COMPLETED = "DEPOSIT_COMPLETED";
 }

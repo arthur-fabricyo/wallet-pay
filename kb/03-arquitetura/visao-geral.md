@@ -78,6 +78,9 @@ Eventos emitidos (todos com `aggregate_id` = id da transação, gravados na mesm
 Os três eventos levam também `initiatedBy` (`USER`/`AUTOMATION`) e `automationRuleId` (A06), vindos do
 `OperationOrigin` da operação. A API sempre usa `OperationOrigin.user()`; só código interno (motor da Fase 4) pode passar
 `OperationOrigin.automation(ruleId)` em `TransferCommand`. O depósito é sempre `USER`.
+Consumidores de notificação (`consumerName = notifications`): `TransferCompletedHandler` avisa remetente e destinatário;
+`DepositReceivedHandler` (B01) consome `MoneyReceived` e só age em `source = DEPOSIT` ("Depósito confirmado", sem o saldo),
+porque o destinatário de transferência já é avisado pelo `TransferCompleted`. Formatação comum em `NotificationText`.
 Configuração em `walletpay.events.outbox.*` (`OutboxProperties`). Handlers rodam sem `SecurityContext`; o `requestId` do evento vai para o MDC.
 
 ## Fluxo de uma requisição
