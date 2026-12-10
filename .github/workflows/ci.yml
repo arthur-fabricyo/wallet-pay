@@ -22,6 +22,23 @@ jobs:
           java-version: '21'
           cache: maven
 
+      # O wrapper baixa o Maven do Maven Central a cada execução, e esse download já falhou várias vezes
+      # ("wget: Failed to fetch"). Guardamos a distribuição em cache e, se faltar, tentamos baixar até 4 vezes.
+      - name: Cache Maven distribution
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+
+      - name: Download Maven (with retries)
+        run: |
+          for attempt in 1 2 3 4; do
+            ./mvnw -B -q --version && exit 0
+            echo "Maven download failed (attempt $attempt), retrying in $((attempt * 10))s"
+            sleep $((attempt * 10))
+          done
+          exit 1
+
       # Os testes usam Testcontainers (Postgres e RabbitMQ); o runner já tem Docker.
       - name: Build and test
         run: ./mvnw -B verify
