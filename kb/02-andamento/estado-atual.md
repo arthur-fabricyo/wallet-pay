@@ -37,8 +37,8 @@ Lista completa de rotas: [api.md](../03-arquitetura/api.md).
 - E-mails de verificação e recuperação **ainda são simulados**: o token é escrito no log (`LoggingEmailVerificationSender`,
   `LoggingPasswordRecoverySender`). O `EmailSender` compartilhado já existe; falta migrá-los.
 - Push é um stub (`LoggingPushGateway`): a entrega real vem com o app Android (Fase 7).
-- Eventos emitidos: `TransferCompleted`, `DepositCompleted` e `MoneyReceived` (A05). Só `TransferCompleted` tem consumidor
-  (notificações); depósito ainda não notifica (B01). Transações e eventos registram quem iniciou a operação
+- Eventos emitidos: `TransferCompleted`, `DepositCompleted` e `MoneyReceived` (A05). As notificações consomem
+  `TransferCompleted` (remetente e destinatário) e `MoneyReceived` com `source = DEPOSIT` (depósito confirmado, B01). Transações e eventos registram quem iniciou a operação
   (`initiatedBy` = `USER`/`AUTOMATION`, A06); a API sempre grava `USER`.
 - Sem histórico de notificações. Eventos com falha (outbox estacionado e DLQ) se consultam e reprocessam só pelo actuator na porta de gestão, sem tela.
 - Sem rate limiting (previsto em `core.md` §5, não coberto por nenhuma spec).

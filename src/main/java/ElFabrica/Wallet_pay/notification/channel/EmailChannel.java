@@ -39,6 +39,7 @@ public class EmailChannel implements NotificationChannel {
         return switch (kind) {
             case Notification.TRANSFER_RECEIVED -> "Você recebeu uma transferência";
             case Notification.TRANSFER_SENT -> "Transferência enviada";
+            case Notification.DEPOSIT_COMPLETED -> "Depósito confirmado";
             default -> "Notificação do Wallet Pay";
         };
     }
