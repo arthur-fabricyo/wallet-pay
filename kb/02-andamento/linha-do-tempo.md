@@ -53,7 +53,8 @@ Reconstruída a partir do histórico git (`git log`). Datas no formato AAAA-MM-D
 | 11-05 | Esteira bloco 0: CI também em push para `dev` (E01); plano das Fases 1–2 concluído e specs alinhadas (E03) | `5118947` |
 
 | 12-09 | Esteira A01: outbox resiliente (reserva com prazo, publicação fora de transação, teto de tentativas, `parked_at`) | PR #6 |
-| 12-09 | Esteira A02: outbox estacionado e DLQ consultáveis e reprocessáveis pelo actuator na porta de gestão; gauges e alerta em log | PR A02 |
+| 12-09 | Esteira A02: outbox estacionado e DLQ consultáveis e reprocessáveis pelo actuator na porta de gestão; gauges e alerta em log | PR #8 |
+| 12-10 | Esteira A03: retenção diária de eventos publicados (30 dias) e registros de entrega (90 dias) | PR A03 |
 
 ## Hoje (2026-11-05)
 
