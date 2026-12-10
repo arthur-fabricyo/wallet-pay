@@ -22,8 +22,9 @@ PostgreSQL 16, esquema controlado por Flyway (`src/main/resources/db/migration`)
 | V14 | `add_outbox_retry_and_parking` | `outbox_events.available_at` e `parked_at`; índice parcial `idx_outbox_events_pending` (A01) |
 | V15 | `add_retention_indexes` | Índices `idx_outbox_events_published_at` (parcial) e `idx_notification_deliveries_delivered_at` (A03) |
 | V16 | `add_transaction_origin` | `transactions.initiated_by` (`USER`/`AUTOMATION`, padrão `USER`) e `automation_rule_id`; checks de coerência; colunas também em `transactions_aud` (A06) |
+| V17 | `add_audit_system_actor` | `audit_events.actor_system`; checks de coerência entre `actor_type`, `actor_system` e `actor_user_id` (A07) |
 
-Próxima versão livre: **V17**. Convenção: `V<n>__<verbo_objeto>.sql`; constraints nomeadas `fk_`, `uk_`, `ck_`, `idx_`.
+Próxima versão livre: **V18**. Convenção: `V<n>__<verbo_objeto>.sql`; constraints nomeadas `fk_`, `uk_`, `ck_`, `idx_`.
 
 ## Tabelas de negócio
 
@@ -58,7 +59,9 @@ outbox_events (sem FK; aggregate_id = id do agregado, ex.: transação)
   `response_status`, `response_body`, `created_at`, `expires_at`. Limpeza diária de expiradas.
 - **audit_events:** `occurred_at`, `actor_type` (`USER`/`SYSTEM`/`ANONYMOUS`), `actor_user_id`, `action`, `resource_type`,
   `resource_id`, `outcome` (`SUCCESS`/`FAILURE`), `failure_code`, `metadata JSONB`, `ip`, `request_id`.
-  Trigger impede UPDATE/DELETE. Na prática o código só grava `USER` ou `ANONYMOUS` (pendência #30).
+  Trigger impede UPDATE/DELETE. `actor_system` (A07) nomeia o componente quando `actor_type = SYSTEM` (ex.: `automation`);
+  nesse caso `actor_user_id` é o usuário em nome de quem o sistema agiu (pode ser nulo). `USER` exige `actor_user_id`;
+  `ANONYMOUS` não pode tê-lo.
 - **outbox_events:** `id` (= `eventId`), `event_type`, `aggregate_id`, `payload JSONB`, `request_id`, `created_at`,
   `published_at` (nulo = pendente), `attempts`, `last_error`, `available_at` (quando pode ser pega de novo: espera entre
   tentativas ou reserva de quem está publicando), `parked_at` (desistência: teto de tentativas ou linha ilegível).
