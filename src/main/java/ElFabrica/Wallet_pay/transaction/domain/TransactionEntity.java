@@ -65,6 +65,13 @@ public class TransactionEntity {
     @Column(name = "failure_reason", length = 255)
     private String failureReason;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "initiated_by", nullable = false, length = 20)
+    private InitiatedBy initiatedBy;
+
+    @Column(name = "automation_rule_id")
+    private UUID automationRuleId;
+
     protected TransactionEntity() {
     }
 
@@ -74,9 +81,12 @@ public class TransactionEntity {
             WalletEntity receiverWallet,
             BigDecimal amount,
             String description,
-            Instant occurredAt
+            Instant occurredAt,
+            OperationOrigin origin
     ) {
         this.type = type;
+        this.initiatedBy = origin.initiatedBy();
+        this.automationRuleId = origin.automationRuleId();
         this.senderWallet = senderWallet;
         this.receiverWallet = receiverWallet;
         this.status = TransactionStatus.COMPLETED;
@@ -94,7 +104,19 @@ public class TransactionEntity {
             String description,
             Instant occurredAt
     ) {
-        return new TransactionEntity(TransactionType.TRANSFER, senderWallet, receiverWallet, amount, description, occurredAt);
+        return completedTransfer(senderWallet, receiverWallet, amount, description, occurredAt, OperationOrigin.user());
+    }
+
+    public static TransactionEntity completedTransfer(
+            WalletEntity senderWallet,
+            WalletEntity receiverWallet,
+            BigDecimal amount,
+            String description,
+            Instant occurredAt,
+            OperationOrigin origin
+    ) {
+        return new TransactionEntity(
+                TransactionType.TRANSFER, senderWallet, receiverWallet, amount, description, occurredAt, origin);
     }
 
     public static TransactionEntity completedDeposit(
@@ -103,7 +125,8 @@ public class TransactionEntity {
             String description,
             Instant occurredAt
     ) {
-        return new TransactionEntity(TransactionType.DEPOSIT, null, receiverWallet, amount, description, occurredAt);
+        return new TransactionEntity(
+                TransactionType.DEPOSIT, null, receiverWallet, amount, description, occurredAt, OperationOrigin.user());
     }
 
     @PrePersist
@@ -162,5 +185,9 @@ public class TransactionEntity {
 
     public String getFailureReason() {
         return failureReason;
+    }
+
+    public OperationOrigin getOrigin() {
+        return new OperationOrigin(initiatedBy, automationRuleId);
     }
 }
