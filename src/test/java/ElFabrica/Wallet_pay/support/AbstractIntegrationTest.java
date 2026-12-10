@@ -31,6 +31,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest(properties = {
         "walletpay.events.outbox.poll-delay=PT1H",
+        "walletpay.events.monitor.interval=PT1H",
         "walletpay.events.namespace=${random.uuid}"
 })
 @AutoConfigureMockMvc

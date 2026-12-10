@@ -55,7 +55,11 @@ RabbitMQ: tópico walletpay.events, routing key = tipo do evento
 ```
 
 Entrega é *at-least-once* e sem garantia de ordem (uma linha esperando nova tentativa é ultrapassada pelas mais novas).
-Linhas estacionadas (`parked_at`) ficam no banco e só saem por intervenção manual (consulta/reprocessamento no item A02).
+Linhas estacionadas (`parked_at`) ficam no banco e mensagens que esgotaram as retentativas ficam na DLQ; as duas se
+consultam e reprocessam pelos endpoints `/actuator/outbox` e `/actuator/deadletters` (porta de gestão; porta `DeadLetters`
+com adaptador RabbitMQ). O `FailedEventsMonitor` (a cada 1 min, `walletpay.events.monitor.interval`) publica os gauges
+`walletpay.outbox.pending`, `walletpay.outbox.parked`, `walletpay.outbox.oldest.pending.age` e
+`walletpay.events.dead.letters{queue}` e escreve `WARN` quando um desses números cresce.
 Configuração em `walletpay.events.outbox.*` (`OutboxProperties`). Handlers rodam sem `SecurityContext`; o `requestId` do evento vai para o MDC.
 
 ## Fluxo de uma requisição

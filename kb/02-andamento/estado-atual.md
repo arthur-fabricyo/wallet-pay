@@ -12,7 +12,7 @@ Atualizado em **2026-11-05**.
 | Branch principal de trabalho | `dev` (features em `feat/…` a partir dela) |
 | Integração em `main` | `dev` é o branch padrão; `main` só recebe merge com entrega relevante e deploy de verdade (D1) |
 | CI | GitHub Actions (`.github/workflows/ci.yml`): `./mvnw -B verify` em push para `main` e `dev` e em PRs |
-| Testes | **302** testes, suíte verde (`./mvnw test`, Docker ligado) |
+| Testes | **318** testes, suíte verde (`./mvnw test`, Docker ligado) |
 | Migrations Flyway | V1 a V14 (V11 outbox, V12 preferências, V13 entregas, V14 retentativa/estacionamento do outbox); próxima: V15 |
 | Plano `2026-10-15-fases-1-2.md` | Concluído: 12 tasks implementadas e marcadas; ajustes do plano refletidos nas specs 10–15 |
 | O que fazer agora | Ver a [esteira](../05-proximos-passos/esteira.md): base de eventos e fechamento da Fase 3, depois o motor de automações (Fase 4) |
@@ -39,7 +39,7 @@ Lista completa de rotas: [api.md](../03-arquitetura/api.md).
 - Push é um stub (`LoggingPushGateway`): a entrega real vem com o app Android (Fase 7).
 - Só a transferência gera evento; depósito e demais tipos ainda não. O evento não indica se a operação veio do usuário ou
   de uma automação.
-- Sem histórico de notificações nem DLQ consultável por API. Linhas do outbox estacionadas (`parked_at`) só aparecem por SQL.
+- Sem histórico de notificações. Eventos com falha (outbox estacionado e DLQ) se consultam e reprocessam só pelo actuator na porta de gestão, sem tela.
 - Sem rate limiting (previsto em `core.md` §5, não coberto por nenhuma spec).
 - Sem CD, métricas ou dashboards (CI existe).
 - Agendador do Spring com uma única thread; auditoria não consegue gravar ator `SYSTEM`.

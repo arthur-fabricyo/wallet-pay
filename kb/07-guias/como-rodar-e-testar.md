@@ -23,7 +23,9 @@ Para recriar do zero (ex.: migration alterada): `docker compose down -v`.
 ./mvnw spring-boot:run
 ```
 
-- Swagger: `http://localhost:8080/swagger-ui.html` · OpenAPI: `/v3/api-docs` · saúde: `/actuator/health`.
+- Swagger: `http://localhost:8080/swagger-ui.html` · OpenAPI: `/v3/api-docs`.
+- Porta de gestão (actuator) `8081`: saúde em `http://localhost:8081/actuator/health`; eventos com falha em
+  `/actuator/outbox` e `/actuator/deadletters` (ver [API](../03-arquitetura/api.md#endpoints-operacionais-porta-de-gestão)).
 - As migrations Flyway rodam na subida; `ddl-auto=validate`.
 
 ### Variáveis de ambiente (opcionais)
