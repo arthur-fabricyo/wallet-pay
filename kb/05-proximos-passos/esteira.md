@@ -41,7 +41,7 @@ O motor vai reagir a eventos; um outbox travado ou um evento sem origem comprome
 | A02 | DLQ consultável e reprocessável, com alerta (log/métrica) | Mensagens na DLQ hoje ficam invisíveis (#11b, #11e) | A01 | P | ✅ |
 | A03 | Retenção de `outbox_events` e `notification_deliveries` | Crescem sem limpeza (#11d) | A01 | R | ✅ |
 | A04 | Agendador com pool de threads e padrão de job seguro para várias instâncias | Pool padrão tem 1 thread: um job lento atrasa o publicador do outbox (#31) | — | P | ✅ |
-| A05 | Evento de depósito e evento de dinheiro recebido (`MoneyReceived`/`DepositCompleted`; avaliar `BalanceUpdated`) | Depósito não emite evento; "quando entrar dinheiro" não tem gatilho (backlog Fase 3) | A01 | P | ⬜ |
+| A05 | Evento de depósito e evento de dinheiro recebido (`MoneyReceived`/`DepositCompleted`; avaliar `BalanceUpdated`) | Depósito não emite evento; "quando entrar dinheiro" não tem gatilho (backlog Fase 3) | A01 | P | ✅ |
 | A06 | Origem da operação: quem iniciou (usuário × automação) no evento e em `transactions` | Transferência feita por automação emite `TransferCompleted` idêntico ao manual → risco de cascata entre regras (#29) | A05 | P | ⬜ |
 | A07 | Auditoria com ator `SYSTEM` (e ator explícito em jobs/consumidores) | `AuditActorType.SYSTEM` existe mas o `AuditLogger` só grava `USER`/`ANONYMOUS` (#30) | — | R | ⬜ |
 | A08 | Métricas de eventos com Micrometer (publicados, falhas, atraso do outbox, DLQ) | "Métricas e logs" da Fase 3 não foram feitos (#11b, #23) | A01, A02 | P | ⬜ |
@@ -51,7 +51,7 @@ O motor vai reagir a eventos; um outbox travado ou um evento sem origem comprome
 
 | ID | Item | Por quê | Depende de | Tam. | Status |
 |---|---|---|---|---|---|
-| B01 | Notificação de depósito / dinheiro recebido | Primeiro uso do evento de A05 | A05 | P | ⬜ |
+| B01 | Notificação de depósito / dinheiro recebido | Primeiro uso do evento de A05. Atenção: o destinatário de transferência já é notificado por `TransferCompleted`; consumir `MoneyReceived` só com `source = DEPOSIT` (ou migrar) para não notificar em dobro | A05 | P | ⬜ |
 | B02 | Histórico de notificações (tabela + `GET /notifications`) | `core.md` §3.6; hoje só existe o controle de entrega (#11b) | — | D | ⬜ |
 | B03 | Preferências por tipo de notificação e frequência | `core.md` §3.6 pede; hoje só por canal | B02 | P | ⬜ |
 | B04 | Migrar verificação de e-mail e recuperação de senha para o `EmailSender` | Tokens ainda vão para o log (#11) | B05 | P | ⬜ |

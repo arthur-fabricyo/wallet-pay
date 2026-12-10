@@ -12,8 +12,8 @@ Desde a Fase 3, cada fase é descrita por um design doc (`docs/superpowers/specs
 - [x] RabbitMQ no `docker-compose.yml` e na aplicação (atrás das portas `EventPublisher`/`EventHandler`).
 - [x] *Transactional Outbox*: evento gravado na mesma transação da operação; publicador agendado lê a outbox e espera a
   confirmação do broker.
-- [ ] Eventos de domínio: só `TransferCompleted` existe. Faltam `MoneyReceived`/`BalanceUpdated` e o evento de depósito
-  (esteira A05).
+- [x] Eventos de domínio: `TransferCompleted`, `DepositCompleted` e `MoneyReceived` (A05, 2026-12-10). `BalanceUpdated`
+  avaliado e **não criado**: sem consumidor, e o saldo após a operação já vai em `MoneyReceived.balanceAfter`.
 - [x] Consumidores idempotentes: entrega deduplicada por (evento, usuário, canal) em `notification_deliveries`.
   A tabela genérica de eventos processados por (consumidor, evento) da proposta original não foi feita.
 - [x] Notificações de transferência enviada/recebida; preferências por canal (push sempre ligado, e-mail opcional).

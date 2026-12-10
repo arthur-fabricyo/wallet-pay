@@ -61,6 +61,16 @@ consultam e reprocessam pelos endpoints `/actuator/outbox` e `/actuator/deadlett
 com adaptador RabbitMQ). O `FailedEventsMonitor` (a cada 1 min, `walletpay.events.monitor.interval`) publica os gauges
 `walletpay.outbox.pending`, `walletpay.outbox.parked`, `walletpay.outbox.oldest.pending.age` e
 `walletpay.events.dead.letters{queue}` e escreve `WARN` quando um desses números cresce.
+
+Eventos emitidos (todos com `aggregate_id` = id da transação, gravados na mesma transação da operação):
+
+| Evento | Quando | Payload |
+|---|---|---|
+| `TransferCompleted` | transferência concluída | `transactionId`, `amount`, `currency`, `senderUserId`, `receiverUserId` |
+| `DepositCompleted` | depósito creditado | `transactionId`, `userId`, `walletId`, `amount`, `currency`, `balanceAfter` |
+| `MoneyReceived` | dinheiro entrou numa carteira (depósito ou transferência) — gatilho de "quando entrar dinheiro" | `transactionId`, `source` (`DEPOSIT`/`TRANSFER`), `receiverUserId`, `receiverWalletId`, `senderUserId` (nulo no depósito), `amount`, `currency`, `balanceAfter` |
+
+`balanceAfter` é o saldo logo após a operação (retrato, não o saldo atual). `BalanceUpdated` não existe (avaliado no A05).
 Configuração em `walletpay.events.outbox.*` (`OutboxProperties`). Handlers rodam sem `SecurityContext`; o `requestId` do evento vai para o MDC.
 
 ## Fluxo de uma requisição
