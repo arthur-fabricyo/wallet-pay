@@ -53,7 +53,7 @@ class TransferNotificationEndToEndTest extends AbstractIntegrationTest {
         enableEmail(bruno);
 
         transfer(ana, bruno);
-        assertThat(outboxJob.publishPending()).isEqualTo(1);
+        assertThat(outboxJob.publishPending()).as("TransferCompleted + MoneyReceived").isEqualTo(2);
 
         await().atMost(Duration.ofSeconds(15)).untilAsserted(() -> {
             assertThat(pushGateway.sent).extracting(PushMessage::userId)
@@ -73,7 +73,7 @@ class TransferNotificationEndToEndTest extends AbstractIntegrationTest {
         await().atMost(Duration.ofSeconds(15)).until(() -> mailpitClient.messages().size() == 1);
 
         jdbcTemplate.update("update outbox_events set published_at = null");
-        assertThat(outboxJob.publishPending()).isEqualTo(1);
+        assertThat(outboxJob.publishPending()).as("TransferCompleted + MoneyReceived").isEqualTo(2);
         Thread.sleep(2000);
 
         assertThat(mailpitClient.messages()).hasSize(1);

@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import ElFabrica.Wallet_pay.support.AbstractIntegrationTest;
 import ElFabrica.Wallet_pay.support.TestUser;
-import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -20,23 +19,41 @@ class TransferOutboxIntegrationTest extends AbstractIntegrationTest {
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
     @Test
-    void successfulTransferWritesOneOutboxRow() throws Exception {
+    void successfulTransferWritesTransferCompletedAndMoneyReceived() throws Exception {
         TestUser sender = createVerifiedUser("Ana", "500.00");
-        TestUser receiver = createVerifiedUser("Bruno", "0.00");
+        TestUser receiver = createVerifiedUser("Bruno", "50.00");
 
         transfer(sender, receiver, "100.00", "key-1").andExpect(status().isCreated());
 
-        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
-                "select event_type, aggregate_id, payload::text as payload from outbox_events");
-        assertThat(rows).singleElement().satisfies(row -> {
-            assertThat(row.get("event_type")).isEqualTo("TransferCompleted");
-            JsonNode payload = jsonMapper.readTree((String) row.get("payload"));
-            assertThat(payload.path("senderUserId").asString()).isEqualTo(sender.userId().toString());
-            assertThat(payload.path("receiverUserId").asString()).isEqualTo(receiver.userId().toString());
-            assertThat(payload.path("amount").asString()).isEqualTo("100.00");
-            assertThat(payload.path("currency").asString()).isEqualTo("BRL");
-            assertThat(payload.path("transactionId").asString()).isEqualTo(row.get("aggregate_id").toString());
-        });
+        Map<String, JsonNode> payloads = payloadsByType();
+        assertThat(payloads).containsOnlyKeys("TransferCompleted", "MoneyReceived");
+        assertThat(jdbcTemplate.queryForObject("select count(distinct aggregate_id) from outbox_events", Long.class))
+                .as("both events point at the same transaction").isEqualTo(1);
+
+        JsonNode completed = payloads.get("TransferCompleted");
+        assertThat(completed.path("senderUserId").asString()).isEqualTo(sender.userId().toString());
+        assertThat(completed.path("receiverUserId").asString()).isEqualTo(receiver.userId().toString());
+        assertThat(completed.path("amount").asString()).isEqualTo("100.00");
+        assertThat(completed.path("currency").asString()).isEqualTo("BRL");
+
+        JsonNode received = payloads.get("MoneyReceived");
+        assertThat(received.path("transactionId").asString()).isEqualTo(completed.path("transactionId").asString());
+        assertThat(received.path("source").asString()).isEqualTo("TRANSFER");
+        assertThat(received.path("receiverUserId").asString()).isEqualTo(receiver.userId().toString());
+        assertThat(received.path("receiverWalletId").asString()).isEqualTo(receiver.walletId().toString());
+        assertThat(received.path("senderUserId").asString()).isEqualTo(sender.userId().toString());
+        assertThat(received.path("amount").asString()).isEqualTo("100.00");
+        assertThat(received.path("currency").asString()).isEqualTo("BRL");
+        assertThat(received.path("balanceAfter").asString()).isEqualTo("150.00");
+    }
+
+    private Map<String, JsonNode> payloadsByType() {
+        Map<String, JsonNode> payloads = new java.util.HashMap<>();
+        for (Map<String, Object> row : jdbcTemplate.queryForList(
+                "select event_type, payload::text as payload from outbox_events")) {
+            payloads.put((String) row.get("event_type"), jsonMapper.readTree((String) row.get("payload")));
+        }
+        return payloads;
     }
 
     @Test
@@ -67,7 +84,7 @@ class TransferOutboxIntegrationTest extends AbstractIntegrationTest {
         transfer(sender, receiver, "100.00", "same-key").andExpect(status().isCreated());
         transfer(sender, receiver, "100.00", "same-key");
 
-        assertThat(outboxRows()).isEqualTo(1);
+        assertThat(outboxRows()).isEqualTo(2);
     }
 
     @Test
@@ -82,7 +99,7 @@ class TransferOutboxIntegrationTest extends AbstractIntegrationTest {
         assertThat(balanceOf(sender)).isEqualByComparingTo("400.00");
         assertThat(balanceOf(receiver)).isEqualByComparingTo("100.00");
         assertThat(jdbcTemplate.queryForObject(
-                "select count(*) from outbox_events where published_at is null", Long.class)).isEqualTo(1);
+                "select count(*) from outbox_events where published_at is null", Long.class)).isEqualTo(2);
         mockMvc.perform(get("/transactions/{id}/receipt", transactionId)
                         .header("Authorization", bearer(sender)))
                 .andExpect(status().isOk());
