@@ -12,6 +12,8 @@ import ElFabrica.Wallet_pay.support.AbstractIntegrationTest;
 import ElFabrica.Wallet_pay.support.CapturingPushGateway;
 import ElFabrica.Wallet_pay.support.MailpitClient;
 import ElFabrica.Wallet_pay.support.TestUser;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,8 +38,18 @@ class TransferNotificationEndToEndTest extends AbstractIntegrationTest {
     @Autowired
     private RabbitAdmin rabbitAdmin;
 
+    @Autowired
+    private MeterRegistry meterRegistry;
+
     @Value("${walletpay.events.namespace}")
     private String namespace;
+
+    /** Successful runs of the notifications handler for TransferCompleted (A08 metric). */
+    private double handledTransfers() {
+        Timer timer = meterRegistry.find("walletpay.events.handled")
+                .tags("consumer", "notifications", "type", "TransferCompleted", "outcome", "success").timer();
+        return timer == null ? 0 : timer.count();
+    }
 
     @BeforeEach
     void resetState() {
@@ -72,9 +84,10 @@ class TransferNotificationEndToEndTest extends AbstractIntegrationTest {
         outboxJob.publishPending();
         await().atMost(Duration.ofSeconds(15)).until(() -> mailpitClient.messages().size() == 1);
 
+        double handledBefore = handledTransfers();
         jdbcTemplate.update("update outbox_events set published_at = null");
         assertThat(outboxJob.publishPending()).as("TransferCompleted + MoneyReceived").isEqualTo(2);
-        Thread.sleep(2000);
+        await().atMost(Duration.ofSeconds(15)).until(() -> handledTransfers() > handledBefore);
 
         assertThat(mailpitClient.messages()).hasSize(1);
         assertThat(List.copyOf(pushGateway.sent)).hasSize(2);

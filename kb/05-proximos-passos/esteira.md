@@ -57,7 +57,7 @@ O motor vai reagir a eventos; um outbox travado ou um evento sem origem comprome
 | B04 | Migrar verificação de e-mail e recuperação de senha para o `EmailSender` | Tokens ainda vão para o log (#11) | B05 | P | ⬜ |
 | B05 | SMTP com timeouts, autenticação e TLS configuráveis | SMTP travado prende a thread do consumidor (#11f) | — | R | ✅ |
 | B06 | Templates finais de e-mail | Specs 04/05 (#12) | B04 | P | ⬜ |
-| B07 | Correções menores da revisão da Fase 3: push stub sem dado pessoal em INFO; usuário desconhecido não derruba a notificação do outro lado; `displayName` remove U+0085/U+2028/U+2029; trocar `Thread.sleep` dos testes | Achados "minor" da revisão final (#11g, #32) | — | R | ⬜ |
+| B07 | Correções menores da revisão da Fase 3: push stub sem dado pessoal em INFO; usuário desconhecido não derruba a notificação do outro lado; `displayName` remove U+0085/U+2028/U+2029; trocar `Thread.sleep` dos testes | Achados "minor" da revisão final (#11g, #32) | — | R | ✅ |
 
 ## Bloco C — Higiene de código e decisões pendentes
 

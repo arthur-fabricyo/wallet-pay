@@ -156,8 +156,8 @@ class RabbitEventAdapterIntegrationTest extends AbstractIntegrationTest {
         publisher.publish(event("AdapterSample", null));
 
         await().atMost(Duration.ofSeconds(10)).until(() -> !adapterSampleHandler.received.isEmpty());
-        Thread.sleep(500);
-        assertThat(adapterOtherHandler.received).isEmpty();
+        await().during(Duration.ofMillis(500)).atMost(Duration.ofSeconds(2))
+                .until(() -> adapterOtherHandler.received.isEmpty());
     }
 
     @Test
