@@ -13,7 +13,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -47,11 +46,6 @@ public class OutboxPublisherJob {
         this.publisher = publisher;
         this.clock = clock;
         this.properties = properties;
-    }
-
-    @Scheduled(fixedDelayString = "${walletpay.events.outbox.poll-delay:PT2S}")
-    public void scheduledPublish() {
-        publishPending();
     }
 
     /**
