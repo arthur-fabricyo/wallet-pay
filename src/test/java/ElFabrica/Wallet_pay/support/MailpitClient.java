@@ -13,7 +13,7 @@ import tools.jackson.databind.json.JsonMapper;
 /** Minimal client for the Mailpit HTTP API (GET/DELETE /api/v1/messages). */
 public class MailpitClient {
 
-    public record MailpitMessage(String to, String subject, String body) {
+    public record MailpitMessage(String to, String subject, String body, String html) {
     }
 
     private final String baseUrl;
@@ -30,7 +30,8 @@ public class MailpitClient {
         for (JsonNode summary : list.path("messages")) {
             JsonNode full = get("/api/v1/message/" + summary.path("ID").asString());
             String to = full.path("To").isEmpty() ? "" : full.path("To").get(0).path("Address").asString();
-            result.add(new MailpitMessage(to, full.path("Subject").asString(), full.path("Text").asString()));
+            result.add(new MailpitMessage(to, full.path("Subject").asString(), full.path("Text").asString(),
+                    full.path("HTML").asString()));
         }
         return result;
     }

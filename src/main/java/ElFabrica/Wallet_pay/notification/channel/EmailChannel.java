@@ -1,6 +1,6 @@
 package ElFabrica.Wallet_pay.notification.channel;
 
-import ElFabrica.Wallet_pay.common.email.EmailMessage;
+import ElFabrica.Wallet_pay.common.email.EmailTemplate;
 import ElFabrica.Wallet_pay.common.email.EmailSender;
 import ElFabrica.Wallet_pay.notification.Notification;
 import ElFabrica.Wallet_pay.notification.NotificationChannelType;
@@ -32,7 +32,11 @@ public class EmailChannel implements NotificationChannel {
         String to = userRepository.findById(notification.userId())
                 .orElseThrow(() -> new IllegalStateException("Unknown user " + notification.userId()))
                 .getEmail();
-        emailSender.send(new EmailMessage(to, subjectFor(notification.kind()), notification.body()));
+        emailSender.send(EmailTemplate.titled(notification.title())
+                .paragraph(notification.body())
+                .footer("Você recebe este e-mail porque ativou as notificações por e-mail. Para mudar, ajuste suas"
+                        + " preferências no app.")
+                .to(to, subjectFor(notification.kind())));
     }
 
     private static String subjectFor(String kind) {

@@ -68,6 +68,7 @@ Reconstruída a partir do histórico git (`git log`). Datas no formato AAAA-MM-D
 | 12-10 | Esteira B02: histórico de notificações (tabela `notifications`, `GET /notifications`, marcar como lida) | PR B02 |
 | 12-10 | Esteira B03: preferência por tipo de notificação (todas as vias) e frequência do e-mail (imediato ou resumo diário com job agendado) | PR B03 |
 | 12-10 | Esteira B04: verificação de e-mail e recuperação de senha enviadas por SMTP depois do commit; token fora do log | PR B04 |
+| 12-10 | Esteira B06: templates finais de e-mail (layout único em texto + HTML); **Bloco B concluído** | PR B06 |
 | 12-10 | Decisão T31: texto para o usuário com acento; código e logs em inglês | — |
 
 ## Hoje (2026-11-05)

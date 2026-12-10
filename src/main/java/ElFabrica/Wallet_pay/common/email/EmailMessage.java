@@ -2,7 +2,8 @@ package ElFabrica.Wallet_pay.common.email;
 
 import java.util.regex.Pattern;
 
-public record EmailMessage(String to, String subject, String body) {
+/** @param html optional HTML alternative of {@code body}; when present the e-mail goes out as multipart */
+public record EmailMessage(String to, String subject, String body, String html) {
 
     private static final Pattern SIMPLE_ADDRESS = Pattern.compile("^[^\s@,;<>]+@[^\s@,;<>]+$");
 
@@ -16,5 +17,10 @@ public record EmailMessage(String to, String subject, String body) {
         if (body == null) {
             throw new IllegalArgumentException("E-mail body is required");
         }
+    }
+
+    /** Plain text only. */
+    public EmailMessage(String to, String subject, String body) {
+        this(to, subject, body, null);
     }
 }

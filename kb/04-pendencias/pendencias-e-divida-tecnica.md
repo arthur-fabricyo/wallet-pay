@@ -35,7 +35,7 @@ A **ordem de execução** destes itens está na [esteira](../05-proximos-passos/
 | 11e | Linha "venenosa" no outbox e DLQ sem consumidor/alerta | 🟡 | ✅ Outbox: teto de 5 tentativas com espera exponencial e `parked_at` (A01). ✅ DLQ e linhas estacionadas consultáveis/reprocessáveis, com alerta (A02) |
 | 11f | Timeouts/autenticação/TLS do SMTP | ✅ | Timeouts de conexão, leitura e escrita; login, STARTTLS e TLS direto por variável de ambiente (esteira B05) |
 | 11g | `LoggingPushGateway` registra nome e valor em INFO | ✅ | INFO só com userId e título; o corpo (nomes e valores) foi para DEBUG (esteira B07) |
-| 12 | Templates finais de e-mail | 🟢 | Specs 04/05 |
+| 12 | Templates finais de e-mail | ✅ | `EmailTemplate`: layout único em texto puro + HTML (escapado), usado na verificação, recuperação de senha, notificações e resumo diário (B06) |
 | 13 | Estorno e saque | 🟡 | Fora de escopo das specs 06/11; exigem novos tipos de transação, status e auditoria |
 | 14 | Status `PENDING` vs. check do banco | 🟡 | `ck_transactions_status` só aceita `COMPLETED`/`FAILED`; ajustar via migration antes de fluxos assíncronos (Fase 6) |
 | 15 | Transações `FAILED` não são gravadas | 🟢 | Falhas ficam só em `audit_events`; decidir se o extrato deve mostrá-las |
