@@ -33,8 +33,8 @@ Desde a Fase 3, cada fase é descrita por um design doc (`docs/superpowers/specs
 - [ ] Idempotência por (regra, evento) — evitar execução duplicada.
 - [ ] Revalidar a ação antes de executar (saldo, limites da spec 14).
 - [ ] Execuções devem passar pelo [padrão de operações de saldo](../03-arquitetura/operacoes-de-saldo.md).
-- [ ] Histórico de execuções, falhas e auditoria (`AuditActorType.SYSTEM` existe no enum, mas o `AuditLogger` ainda não o
-  grava — pendência #30).
+- [ ] Histórico de execuções, falhas e auditoria. Auditoria com ator `SYSTEM` já disponível (A07):
+  `AuditEntry.bySystem("automation", donoDaRegra)`.
 - [ ] Simulação ("dry-run") antes de ativar; confirmação do usuário quando exigida.
 - [ ] Ações do tipo notificar (alerta) e transferir; depois reservar em cofre (Fase 5).
 - [ ] Proteção contra cascata: operação feita por automação precisa ser identificável no evento (pendência #29).

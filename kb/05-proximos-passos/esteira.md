@@ -43,7 +43,7 @@ O motor vai reagir a eventos; um outbox travado ou um evento sem origem comprome
 | A04 | Agendador com pool de threads e padrão de job seguro para várias instâncias | Pool padrão tem 1 thread: um job lento atrasa o publicador do outbox (#31) | — | P | ✅ |
 | A05 | Evento de depósito e evento de dinheiro recebido (`MoneyReceived`/`DepositCompleted`; avaliar `BalanceUpdated`) | Depósito não emite evento; "quando entrar dinheiro" não tem gatilho (backlog Fase 3) | A01 | P | ✅ |
 | A06 | Origem da operação: quem iniciou (usuário × automação) no evento e em `transactions` | Transferência feita por automação emite `TransferCompleted` idêntico ao manual → risco de cascata entre regras (#29) | A05 | P | ✅ |
-| A07 | Auditoria com ator `SYSTEM` (e ator explícito em jobs/consumidores) | `AuditActorType.SYSTEM` existe mas o `AuditLogger` só grava `USER`/`ANONYMOUS` (#30) | — | R | ⬜ |
+| A07 | Auditoria com ator `SYSTEM` (e ator explícito em jobs/consumidores) | `AuditActorType.SYSTEM` existe mas o `AuditLogger` só grava `USER`/`ANONYMOUS` (#30) | — | R | ✅ |
 | A08 | Métricas de eventos com Micrometer (publicados, falhas, atraso do outbox, DLQ) | "Métricas e logs" da Fase 3 não foram feitos (#11b, #23) | A01, A02 | P | ⬜ |
 | A09 | Medir a duração da transação interna das operações de saldo | Risco registrado: cresce a cada checagem; medir antes da Fase 4 | A08 | R | ⬜ |
 
