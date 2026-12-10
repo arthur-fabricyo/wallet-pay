@@ -63,7 +63,7 @@ O motor vai reagir a eventos; um outbox travado ou um evento sem origem comprome
 
 | ID | Item | Por quê | Depende de | Tam. | Status |
 |---|---|---|---|---|---|
-| C01 | ❓ Decidir T31 (acentos em textos) e alinhar código e KB | T29 decidido: Mockito liberado. Falta T31: a Fase 3 usou textos com acento (#37) | — | R | ❓ |
+| C01 | Acentuar as mensagens de erro da API e demais textos para o usuário (T31) | T29 e T31 decididas; mensagens como "Refresh token invalido" seguem sem acento (#37) | — | R | ⬜ |
 | C02 | Relógio único: tirar `Instant.now()` de entidades e serviços de auth | Contraria T22; testes com `MutableClock` ficam inconsistentes (#33) | — | P | ⬜ |
 | C03 | Enums × checks do banco: `WITHDRAW`/`REFUND`/`FEE`/`PENDING` | Valores que o banco rejeita (#14, #34) | — | R | ⬜ |
 | C04 | Validações no use case (destinatário nulo, descrição > 255) e `@Valid` em `PUT /wallets/me/limits` | Chamadas internas (motor) não passam pelos DTOs (#35) | — | R | ⬜ |

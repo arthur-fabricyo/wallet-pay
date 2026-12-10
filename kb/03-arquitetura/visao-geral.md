@@ -85,8 +85,8 @@ Detalhes do núcleo financeiro em [operações de saldo](operacoes-de-saldo.md).
 4. **Dinheiro sempre via `Money`**; string com 2 casas na API; `NUMERIC(19,2)` no banco.
 5. **Auditoria em duas camadas:** eventos de intenção/resultado (`audit_events`) + histórico de estado (Envers).
 6. **`ddl-auto=validate`**: o esquema só muda por migration Flyway.
-7. Testes sem Mockito: fakes por subclasse ou `java.lang.reflect.Proxy`. Exceção: `TransferNotificationIntegrationTest`
-   usa `@MockitoSpyBean` (pendência #37).
+7. Testes: Mockito permitido (T29); fakes por subclasse ou `java.lang.reflect.Proxy` continuam válidos. Texto para o
+   usuário final em português com acento; código e logs em inglês (T31).
 8. **Operação de negócio nunca depende do broker:** só grava no outbox; publicação e consumo ficam atrás das portas de
    `common/event`.
 
