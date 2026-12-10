@@ -21,8 +21,9 @@ PostgreSQL 16, esquema controlado por Flyway (`src/main/resources/db/migration`)
 | V13 | `create_notification_deliveries` | `notification_deliveries` (Fase 3) |
 | V14 | `add_outbox_retry_and_parking` | `outbox_events.available_at` e `parked_at`; índice parcial `idx_outbox_events_pending` (A01) |
 | V15 | `add_retention_indexes` | Índices `idx_outbox_events_published_at` (parcial) e `idx_notification_deliveries_delivered_at` (A03) |
+| V16 | `add_transaction_origin` | `transactions.initiated_by` (`USER`/`AUTOMATION`, padrão `USER`) e `automation_rule_id`; checks de coerência; colunas também em `transactions_aud` (A06) |
 
-Próxima versão livre: **V16**. Convenção: `V<n>__<verbo_objeto>.sql`; constraints nomeadas `fk_`, `uk_`, `ck_`, `idx_`.
+Próxima versão livre: **V17**. Convenção: `V<n>__<verbo_objeto>.sql`; constraints nomeadas `fk_`, `uk_`, `ck_`, `idx_`.
 
 ## Tabelas de negócio
 
@@ -44,7 +45,9 @@ outbox_events (sem FK; aggregate_id = id do agregado, ex.: transação)
 - **users:** `id`, `name`, `email`, `password_hash`, `document` (única), `email_verified`, `created_at`, `updated_at`.
 - **wallets:** `id`, `user_id`, `balance NUMERIC(19,2)`, `currency` (BRL), `version`, timestamps.
 - **transactions:** `id`, `sender_wallet_id` (nulo em `DEPOSIT`), `receiver_wallet_id`, `type` (`TRANSFER`/`DEPOSIT`),
-  `status`, `amount`, `currency`, `description`, `created_at`, `completed_at`, `failed_at`, `failure_reason`.
+  `status`, `amount`, `currency`, `description`, `created_at`, `completed_at`, `failed_at`, `failure_reason`,
+  `initiated_by` (`USER`/`AUTOMATION`), `automation_rule_id` (preenchido **somente** quando `AUTOMATION`, garantido por
+  `ck_transactions_automation_has_rule`; FK para a tabela de regras virá no F4-01).
   O enum Java tem `PENDING`/`COMPLETED`/`FAILED`, mas o check do banco (V5) só aceita `COMPLETED` e `FAILED`;
   hoje o código só cria transações `COMPLETED` (falhas ficam na auditoria, não em `transactions`).
 - **wallet_limits:** uma linha por carteira; colunas anuláveis (nulo = usa o limite global); `version` para lock otimista.

@@ -12,8 +12,8 @@ Atualizado em **2026-11-05**.
 | Branch principal de trabalho | `dev` (features em `feat/…` a partir dela) |
 | Integração em `main` | `dev` é o branch padrão; `main` só recebe merge com entrega relevante e deploy de verdade (D1) |
 | CI | GitHub Actions (`.github/workflows/ci.yml`): `./mvnw -B verify` em push para `main` e `dev` e em PRs |
-| Testes | **331** testes, suíte verde (`./mvnw test`, Docker ligado) |
-| Migrations Flyway | V1 a V15 (V11 outbox, V12 preferências, V13 entregas, V14 retentativa/estacionamento do outbox, V15 índices de retenção); próxima: V16 |
+| Testes | **338** testes, suíte verde (`./mvnw test`, Docker ligado) |
+| Migrations Flyway | V1 a V15 (V11 outbox, V12 preferências, V13 entregas, V14 retentativa/estacionamento do outbox, V15 índices de retenção, V16 origem da transação); próxima: V17 |
 | Plano `2026-10-15-fases-1-2.md` | Concluído: 12 tasks implementadas e marcadas; ajustes do plano refletidos nas specs 10–15 |
 | O que fazer agora | Ver a [esteira](../05-proximos-passos/esteira.md): base de eventos e fechamento da Fase 3, depois o motor de automações (Fase 4) |
 
@@ -38,8 +38,8 @@ Lista completa de rotas: [api.md](../03-arquitetura/api.md).
   `LoggingPasswordRecoverySender`). O `EmailSender` compartilhado já existe; falta migrá-los.
 - Push é um stub (`LoggingPushGateway`): a entrega real vem com o app Android (Fase 7).
 - Eventos emitidos: `TransferCompleted`, `DepositCompleted` e `MoneyReceived` (A05). Só `TransferCompleted` tem consumidor
-  (notificações); depósito ainda não notifica (B01). Os eventos não indicam se a operação veio do usuário ou de uma
-  automação (A06).
+  (notificações); depósito ainda não notifica (B01). Transações e eventos registram quem iniciou a operação
+  (`initiatedBy` = `USER`/`AUTOMATION`, A06); a API sempre grava `USER`.
 - Sem histórico de notificações. Eventos com falha (outbox estacionado e DLQ) se consultam e reprocessam só pelo actuator na porta de gestão, sem tela.
 - Sem rate limiting (previsto em `core.md` §5, não coberto por nenhuma spec).
 - Sem CD, métricas ou dashboards (CI existe).

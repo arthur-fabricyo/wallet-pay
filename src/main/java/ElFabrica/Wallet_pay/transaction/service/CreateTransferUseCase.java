@@ -106,7 +106,8 @@ public class CreateTransferUseCase {
                 receiverWallet,
                 amount,
                 description,
-                now
+                now,
+                command.origin()
         ));
 
         auditLogger.record(AuditEntry.success(
@@ -116,7 +117,9 @@ public class CreateTransferUseCase {
                         "amount", Money.format(amount),
                         "currency", transaction.getCurrency(),
                         "senderWalletId", senderWallet.getId(),
-                        "receiverWalletId", receiverWallet.getId()
+                        "receiverWalletId", receiverWallet.getId(),
+                        "initiatedBy", command.origin().initiatedBy(),
+                        "automationRuleId", command.origin().automationRuleId()
                 )
         ).withActor(command.senderUserId()));
 

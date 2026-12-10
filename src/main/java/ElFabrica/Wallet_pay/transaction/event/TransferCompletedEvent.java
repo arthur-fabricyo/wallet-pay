@@ -2,6 +2,7 @@ package ElFabrica.Wallet_pay.transaction.event;
 
 import ElFabrica.Wallet_pay.common.event.DomainEvent;
 import ElFabrica.Wallet_pay.common.money.Money;
+import ElFabrica.Wallet_pay.transaction.domain.InitiatedBy;
 import ElFabrica.Wallet_pay.transaction.domain.TransactionEntity;
 import java.time.Instant;
 import java.util.UUID;
@@ -16,7 +17,9 @@ public final class TransferCompletedEvent {
             String amount,
             String currency,
             UUID senderUserId,
-            UUID receiverUserId
+            UUID receiverUserId,
+            InitiatedBy initiatedBy,
+            UUID automationRuleId
     ) {
     }
 
@@ -35,7 +38,9 @@ public final class TransferCompletedEvent {
                 Money.format(transaction.getAmount()),
                 transaction.getCurrency(),
                 senderUserId,
-                receiverUserId
+                receiverUserId,
+                transaction.getOrigin().initiatedBy(),
+                transaction.getOrigin().automationRuleId()
         );
         return new DomainEvent(
                 UUID.randomUUID(), TYPE, occurredAt, transaction.getId(), null, mapper.valueToTree(payload));
