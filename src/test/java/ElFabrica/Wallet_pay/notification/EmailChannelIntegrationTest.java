@@ -58,7 +58,7 @@ class EmailChannelIntegrationTest extends AbstractIntegrationTest {
     void userNameWithLineBreaksAndHtmlCannotBreakEmail() {
         TestUser evil = createVerifiedUser("Bob\r\nBcc: x@y.com <b>", "500.00");
         TestUser bruno = createVerifiedUser("Bruno Lima", "0.00");
-        preferences.update(bruno.userId(), NotificationChannelType.EMAIL, true);
+        preferences.update(bruno.userId(), NotificationChannelType.EMAIL, true, null);
         UUID transactionId = UUID.randomUUID();
         DomainEvent event = new DomainEvent(UUID.randomUUID(), "TransferCompleted",
                 Instant.parse("2026-11-04T17:30:00Z"), transactionId, null, jsonMapper.valueToTree(Map.of(

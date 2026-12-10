@@ -1,12 +1,15 @@
 package ElFabrica.Wallet_pay.notification.service;
 
 import ElFabrica.Wallet_pay.notification.Notification;
+import ElFabrica.Wallet_pay.notification.NotificationChannelType;
+import ElFabrica.Wallet_pay.notification.NotificationType;
 import ElFabrica.Wallet_pay.notification.channel.NotificationChannel;
 import ElFabrica.Wallet_pay.notification.repository.NotificationDeliveryRepository;
 import ElFabrica.Wallet_pay.notification.repository.NotificationHistoryRepository;
 import java.time.Clock;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 
 /**
@@ -45,9 +48,12 @@ public class NotificationDispatcher {
     public void dispatch(Notification notification) {
         // History first and regardless of channel preferences: it is the in-app inbox, not a channel.
         history.record(notification, clock.instant());
+        // A muted type or a channel set to the daily digest is left out here; the digest job reads the history.
+        Set<NotificationChannelType> immediate =
+                preferences.immediateChannels(notification.userId(), NotificationType.of(notification.kind()));
         RuntimeException failure = null;
         for (NotificationChannel channel : channels) {
-            if (!preferences.isEnabled(notification.userId(), channel.type())) {
+            if (!immediate.contains(channel.type())) {
                 continue;
             }
             if (deliveries.exists(notification.eventId(), notification.userId(), channel.type())) {

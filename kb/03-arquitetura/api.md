@@ -25,7 +25,9 @@ Documentação interativa (app rodando): `http://localhost:8080/swagger-ui.html`
 | `POST` | `/notifications/{id}/read` | JWT | Marca uma como lida (204; mantém a primeira leitura); de outro usuário ou inexistente: 404 `NOTIFICATION_NOT_FOUND` | B02 |
 | `POST` | `/notifications/read` | JWT | Marca todas como lidas (204) | B02 |
 | `GET` | `/notifications/preferences` | JWT | Preferências de notificação por canal (push sempre ligado; e-mail desligado por padrão) | Fase 3 |
-| `PUT` | `/notifications/preferences/{channel}` | JWT | Habilitar/desabilitar e-mail (`{"enabled": true}`); `PUSH` não é alterável (400) | Fase 3 |
+| `PUT` | `/notifications/preferences/{channel}` | JWT | Habilitar/desabilitar e-mail e escolher a frequência (`{"enabled": true, "frequency": "DAILY_DIGEST"}`; `frequency` opcional, `IMMEDIATE` ou `DAILY_DIGEST`); `PUSH` não é alterável (400) | Fase 3, B03 |
+| `GET` | `/notifications/preferences/types` | JWT | Preferência por tipo (`TRANSFER_SENT`, `TRANSFER_RECEIVED`, `DEPOSIT_COMPLETED`), com `userControllable` | B03 |
+| `PUT` | `/notifications/preferences/types/{type}` | JWT | Silenciar/religar um tipo em todos os canais (`{"enabled": false}`); `TRANSFER_SENT` não é alterável (400) | B03 |
 | `GET` | `/actuator/health` | pública | Saúde da aplicação (porta de gestão, padrão 8081) | — |
 
 ### Endpoints operacionais (porta de gestão)

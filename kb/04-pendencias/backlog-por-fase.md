@@ -18,7 +18,7 @@ Desde a Fase 3, cada fase é descrita por um design doc (`docs/superpowers/specs
   A tabela genérica de eventos processados por (consumidor, evento) da proposta original não foi feita.
 - [x] Notificações de transferência enviada/recebida e de depósito confirmado (B01); preferências por canal (push sempre ligado, e-mail opcional).
 - [x] Histórico de notificações: `GET /notifications`, marcar como lida (B02).
-- [ ] Preferências por tipo e frequência (esteira B03).
+- [x] Preferências por tipo (silenciar em todos os canais; "transferência enviada" é fixa) e frequência do e-mail (imediato ou resumo diário) (B03).
 - [x] E-mail SMTP compartilhado (`EmailSender`), testado com Mailpit.
 - [ ] Migrar os `Logging*Sender` de verificação/recuperação para o `EmailSender` (esteira B04).
 - [x] Retentativas com backoff no consumidor e DLQ por fila.

@@ -81,6 +81,7 @@ Os três eventos levam também `initiatedBy` (`USER`/`AUTOMATION`) e `automation
 Consumidores de notificação (`consumerName = notifications`): `TransferCompletedHandler` avisa remetente e destinatário;
 `DepositReceivedHandler` (B01) consome `MoneyReceived` e só age em `source = DEPOSIT` ("Depósito confirmado", sem o saldo),
 porque o destinatário de transferência já é avisado pelo `TransferCompleted`. Formatação comum em `NotificationText`.
+O `NotificationDispatcher` grava o histórico (`notifications`) e entrega só nos canais "imediatos" (`NotificationPreferenceService.immediateChannels`): nenhum se o tipo está silenciado; e-mail fica de fora se está em `DAILY_DIGEST`. O `NotificationDigestJob` (cron `walletpay.notifications.digest.cron`, padrão 8h de Brasília, workers de manutenção, lock de instância única) manda um e-mail-resumo com o histórico desde o último resumo, sem os tipos silenciados; se o envio falha, a marca não avança e o próximo resumo inclui tudo.
 Configuração em `walletpay.events.outbox.*` (`OutboxProperties`). Handlers rodam sem `SecurityContext`; o `requestId` do evento vai para o MDC.
 
 ## Fluxo de uma requisição
