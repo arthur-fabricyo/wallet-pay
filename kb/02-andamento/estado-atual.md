@@ -12,10 +12,10 @@ Atualizado em **2026-11-05**.
 | Branch principal de trabalho | `dev` (features em `feat/…` a partir dela) |
 | Integração em `main` | `dev` é o branch padrão; `main` só recebe merge com entrega relevante e deploy de verdade (D1) |
 | CI | GitHub Actions (`.github/workflows/ci.yml`): `./mvnw -B verify` em push para `main` e `dev` e em PRs |
-| Testes | **352** testes, suíte verde (`./mvnw test`, Docker ligado) |
+| Testes | **355** testes, suíte verde (`./mvnw test`, Docker ligado) |
 | Migrations Flyway | V1 a V17 (V11 outbox, V12 preferências, V13 entregas, V14 retentativa/estacionamento do outbox, V15 índices de retenção, V16 origem da transação, V17 ator `SYSTEM` na auditoria); próxima: V18 |
 | Plano `2026-10-15-fases-1-2.md` | Concluído: 12 tasks implementadas e marcadas; ajustes do plano refletidos nas specs 10–15 |
-| O que fazer agora | Ver a [esteira](../05-proximos-passos/esteira.md): base de eventos e fechamento da Fase 3, depois o motor de automações (Fase 4) |
+| O que fazer agora | Ver a [esteira](../05-proximos-passos/esteira.md): Bloco 0 e Bloco A (base de eventos) concluídos em 2026-12-10; próximo: fechar a Fase 3 (Bloco B) e higiene (Bloco C), depois o motor de automações (Fase 4) |
 
 ## O que a API entrega hoje
 

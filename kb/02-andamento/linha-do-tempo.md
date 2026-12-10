@@ -59,7 +59,9 @@ Reconstruída a partir do histórico git (`git log`). Datas no formato AAAA-MM-D
 | 12-10 | Esteira A05: eventos `DepositCompleted` e `MoneyReceived` (depósito e transferência) | PR #12 |
 | 12-10 | Esteira A06: origem da operação (`USER`/`AUTOMATION` + regra) em `transactions`, eventos e auditoria | PR #13 |
 | 12-10 | Esteira A07: auditoria com ator `SYSTEM` (componente + usuário representado); transferência por automação auditada como `SYSTEM/automation` | PR #14 |
-| 12-10 | Esteira A08: métricas do fluxo de eventos (publicados, falhas, estacionados, atraso do outbox, duração dos handlers) | PR A08 |
+| 12-10 | Esteira A08: métricas do fluxo de eventos (publicados, falhas, estacionados, atraso do outbox, duração dos handlers) | PR #15 |
+| 12-10 | CI: cache do Maven baixado pelo wrapper e download com retentativas | PR #16 |
+| 12-10 | Esteira A09: duração da transação interna de depósito e transferência por tentativa e resultado; linha de base registrada | PR A09 |
 | 12-10 | Decisão T31: texto para o usuário com acento; código e logs em inglês | — |
 
 ## Hoje (2026-11-05)
