@@ -33,7 +33,7 @@ A **ordem de execução** destes itens está na [esteira](../05-proximos-passos/
 | 11c | Push real | 🟡 | Contrato `PushGateway` pronto; implementação (FCM) na Fase 7 |
 | 11d | Retenção de `outbox_events` e `notification_deliveries` | ✅ | Resolvido no A03: `EventRetentionJob` diário apaga outbox publicado há mais de 30 dias e entregas com mais de 90 dias (`walletpay.events.retention.*`). Reprocessar da DLQ uma mensagem com mais de 90 dias pode notificar em dobro |
 | 11e | Linha "venenosa" no outbox e DLQ sem consumidor/alerta | 🟡 | ✅ Outbox: teto de 5 tentativas com espera exponencial e `parked_at` (A01). ✅ DLQ e linhas estacionadas consultáveis/reprocessáveis, com alerta (A02) |
-| 11f | Timeouts/autenticação/TLS do SMTP | 🟡 | Sem `mail.smtp.timeout`/`connectiontimeout`; um SMTP travado pode prender a thread do consumidor |
+| 11f | Timeouts/autenticação/TLS do SMTP | ✅ | Timeouts de conexão, leitura e escrita; login, STARTTLS e TLS direto por variável de ambiente (esteira B05) |
 | 11g | `LoggingPushGateway` registra nome e valor em INFO | 🟢 | Dado pessoal em log (LGPD); trocar por userId/DEBUG |
 | 12 | Templates finais de e-mail | 🟢 | Specs 04/05 |
 | 13 | Estorno e saque | 🟡 | Fora de escopo das specs 06/11; exigem novos tipos de transação, status e auditoria |

@@ -25,7 +25,7 @@ Atualizado em **2026-11-05**.
 - **Transações:** transferência interna entre carteiras e comprovante em JSON.
 - **Notificações (Fase 3):** transferência concluída grava o evento `TransferCompleted` no outbox (mesma transação); um job
   publica no RabbitMQ (atrás de portas `EventPublisher`/`EventHandler`, trocáveis por Kafka); remetente e destinatário recebem
-  **push** (porta `PushGateway`, hoje só log) e, se habilitaram, **e-mail** (SMTP). Preferências por usuário em
+  **push** (porta `PushGateway`, hoje só log) e, se habilitaram, **e-mail** (SMTP com timeouts, login e TLS configuráveis). Preferências por usuário em
   `GET/PUT /notifications/preferences`.
 - **Confiabilidade:** lock otimista com retentativa, `Idempotency-Key` obrigatório em dinheiro, auditoria
   (`audit_events` + Envers), limites globais/diários/mensais/noturnos/personalizados, catálogo único de erros e `X-Request-Id`.
