@@ -151,10 +151,11 @@ class RabbitDeadLettersIntegrationTest extends AbstractIntegrationTest {
     @Test
     void unreadableMessageIsStillListed() {
         rabbitTemplate.send("", dlq(), MessageBuilder.withBody("not json".getBytes()).setMessageId("abc").build());
-        await().atMost(Duration.ofSeconds(5)).until(() -> dlqSize() == 1);
-
-        assertThat(deadLetters.peek(dlq(), 10).orElseThrow()).singleElement()
-                .satisfies(letter -> assertThat(letter.readable()).isFalse());
+        // Not dlqSize() == 1: a failing message from the previous test may still be in the listener's in-memory
+        // retry when the queues are purged and reach the DLQ afterwards.
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() ->
+                assertThat(deadLetters.peek(dlq(), 10).orElseThrow())
+                        .filteredOn(letter -> !letter.readable()).hasSize(1));
     }
 
     @Test

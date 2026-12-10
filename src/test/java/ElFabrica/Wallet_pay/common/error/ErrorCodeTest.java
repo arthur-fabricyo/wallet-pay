@@ -55,6 +55,7 @@ class ErrorCodeTest {
         expected.put("ROUTE_NOT_FOUND", 404);
         expected.put("WALLET_NOT_FOUND", 404);
         expected.put("TRANSACTION_NOT_FOUND", 404);
+        expected.put("NOTIFICATION_NOT_FOUND", 404);
         expected.put("METHOD_NOT_ALLOWED", 405);
         expected.put("DUPLICATE_USER_DATA", 409);
         expected.put("RECEIPT_UNAVAILABLE", 409);

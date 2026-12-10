@@ -24,7 +24,9 @@ PostgreSQL 16, esquema controlado por Flyway (`src/main/resources/db/migration`)
 | V16 | `add_transaction_origin` | `transactions.initiated_by` (`USER`/`AUTOMATION`, padrão `USER`) e `automation_rule_id`; checks de coerência; colunas também em `transactions_aud` (A06) |
 | V17 | `add_audit_system_actor` | `audit_events.actor_system`; checks de coerência entre `actor_type`, `actor_system` e `actor_user_id` (A07) |
 
-Próxima versão livre: **V18**. Convenção: `V<n>__<verbo_objeto>.sql`; constraints nomeadas `fk_`, `uk_`, `ck_`, `idx_`.
+| V18 | `create_notifications` | `notifications` (histórico) + índices `idx_notifications_user_created` e `idx_notifications_user_unread` (parcial) (B02) |
+
+Próxima versão livre: **V19**. Convenção: `V<n>__<verbo_objeto>.sql`; constraints nomeadas `fk_`, `uk_`, `ck_`, `idx_`.
 
 ## Tabelas de negócio
 
@@ -38,7 +40,8 @@ users ──1:1── wallets ──1:0..1── wallet_limits
   ├── password_reset_tokens
   ├── idempotency_keys
   ├── notification_preferences
-  └── notification_deliveries
+  ├── notification_deliveries
+  └── notifications
 
 outbox_events (sem FK; aggregate_id = id do agregado, ex.: transação)
 ```
@@ -69,6 +72,7 @@ outbox_events (sem FK; aggregate_id = id do agregado, ex.: transação)
   estacionadas nunca são apagadas por idade.
 - **notification_preferences:** (`user_id`, `channel`) único, `enabled`, timestamps; `ON DELETE CASCADE` em `users`.
   Sem linha = padrão do canal (push ligado, e-mail desligado).
+- **notifications:** histórico (caixa de entrada no app). (`event_id`, `user_id`) único, `kind`, `title`, `body`, `created_at`, `read_at` (nulo = não lida); `ON DELETE CASCADE` em `users`. Gravada pelo `NotificationDispatcher` antes de qualquer canal e independente das preferências (B02). Sem retenção por idade por enquanto (#39).
 - **notification_deliveries:** (`event_id`, `user_id`, `channel`) único, `delivered_at`. Garante entrega única por canal
   na reentrega; não é histórico de notificações. Apagadas após 90 dias pelo `EventRetentionJob`.
 - **revinfo + `*_aud`:** histórico do Envers (`rev`, `revtype`); `revinfo` guarda `user_id` e `request_id`.

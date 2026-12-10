@@ -65,6 +65,7 @@ Reconstruída a partir do histórico git (`git log`). Datas no formato AAAA-MM-D
 | 12-10 | Esteira B05: SMTP com timeouts de conexão, leitura e escrita, login e TLS configuráveis | PR B05 |
 | 12-10 | Esteira B07: push stub sem dado pessoal em INFO, usuário desconhecido não derruba o outro lado, nomes sem quebras Unicode, testes sem `Thread.sleep` para provar ausência | PR B07 |
 | 12-10 | Esteira B01: notificação de depósito confirmado (push e e-mail), consumindo `MoneyReceived` só com `source = DEPOSIT` | PR B01 |
+| 12-10 | Esteira B02: histórico de notificações (tabela `notifications`, `GET /notifications`, marcar como lida) | PR B02 |
 | 12-10 | Decisão T31: texto para o usuário com acento; código e logs em inglês | — |
 
 ## Hoje (2026-11-05)

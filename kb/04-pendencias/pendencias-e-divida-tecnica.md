@@ -29,7 +29,7 @@ A **ordem de execução** destes itens está na [esteira](../05-proximos-passos/
 | # | Item | Prio | Detalhe |
 |---|---|---|---|
 | 11 | Migrar verificação/recuperação de senha para o `EmailSender` | 🟡 | `EmailSender` SMTP compartilhado já existe (Fase 3); `LoggingEmailVerificationSender`/`LoggingPasswordRecoverySender` ainda só escrevem em log. Provedor transacional de produção também em aberto |
-| 11b | Histórico de notificações, DLQ consultável, métricas de eventos | 🟡 | ✅ DLQ e outbox estacionado consultáveis/reprocessáveis, com gauges e `WARN` (A02). Métricas de publicação, falhas e consumo no A08. Falta: histórico de notificações (B02) |
+| 11b | Histórico de notificações, DLQ consultável, métricas de eventos | ✅ | ✅ DLQ e outbox estacionado consultáveis/reprocessáveis, com gauges e `WARN` (A02). Métricas de publicação, falhas e consumo no A08. Histórico de notificações no B02 |
 | 11c | Push real | 🟡 | Contrato `PushGateway` pronto; implementação (FCM) na Fase 7 |
 | 11d | Retenção de `outbox_events` e `notification_deliveries` | ✅ | Resolvido no A03: `EventRetentionJob` diário apaga outbox publicado há mais de 30 dias e entregas com mais de 90 dias (`walletpay.events.retention.*`). Reprocessar da DLQ uma mensagem com mais de 90 dias pode notificar em dobro |
 | 11e | Linha "venenosa" no outbox e DLQ sem consumidor/alerta | 🟡 | ✅ Outbox: teto de 5 tentativas com espera exponencial e `parked_at` (A01). ✅ DLQ e linhas estacionadas consultáveis/reprocessáveis, com alerta (A02) |
@@ -74,6 +74,7 @@ Itens que não estavam registrados. Os quatro primeiros afetam diretamente o mot
 | 36 | `ErrorCode.error()` só conhece alguns status | 🟢 | Um código com 429 lançaria `IllegalStateException`; ajustar antes do rate limiting. `ErrorCodeTest` fixa o catálogo exato |
 | 37 | Mensagens de erro da API sem acento | 🟢 | T29 (2026-12-09: Mockito permitido) e T31 (2026-12-10: texto para o usuário com acento) decididas. Falta acentuar as mensagens de erro e textos de e-mail de verificação/recuperação (esteira C01) |
 | 38 | Dois prefixos de configuração | 🟢 | `wallet-pay.*` (JWT, CNPJ, TTLs) e `walletpay.*` (limites, eventos, e-mail) |
+| 39 | Retenção do histórico de notificações | 🟢 | `notifications` cresce sem limite (B02). Decidir prazo (ex.: 1 ano) e incluir no `EventRetentionJob` |
 
 ## Riscos a acompanhar
 
