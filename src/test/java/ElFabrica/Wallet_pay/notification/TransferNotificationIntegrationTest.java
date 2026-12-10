@@ -148,11 +148,26 @@ class TransferNotificationIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void unknownUserIsDroppedWithoutException() {
+    void unknownReceiverStillLetsTheSenderBeNotified() {
         TestUser ana = createVerifiedUser("Ana Souza", "500.00");
 
         handler.handle(transferEvent(ana.userId(), UUID.randomUUID()));
 
-        assertThat(pushGateway.sent).isEmpty();
+        assertThat(pushGateway.sent).singleElement().satisfies(message -> {
+            assertThat(message.userId()).isEqualTo(ana.userId());
+            assertThat(message.body()).contains("para um usuário do Wallet Pay");
+        });
+    }
+
+    @Test
+    void unknownSenderStillLetsTheReceiverBeNotified() {
+        TestUser bruno = createVerifiedUser("Bruno Lima", "0.00");
+
+        handler.handle(transferEvent(UUID.randomUUID(), bruno.userId()));
+
+        assertThat(pushGateway.sent).singleElement().satisfies(message -> {
+            assertThat(message.userId()).isEqualTo(bruno.userId());
+            assertThat(message.body()).contains("de um usuário do Wallet Pay");
+        });
     }
 }

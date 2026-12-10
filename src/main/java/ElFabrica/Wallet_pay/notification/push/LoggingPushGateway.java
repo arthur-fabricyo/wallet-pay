@@ -12,6 +12,8 @@ public class LoggingPushGateway implements PushGateway {
 
     @Override
     public void send(PushMessage message) {
-        log.info("Push (stub) to user {}: {} - {}", message.userId(), message.title(), message.body());
+        // The body carries names and amounts: keep it out of INFO.
+        log.info("Push (stub) to user {}: {}", message.userId(), message.title());
+        log.debug("Push (stub) body for user {}: {}", message.userId(), message.body());
     }
 }

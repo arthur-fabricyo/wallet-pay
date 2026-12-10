@@ -63,6 +63,7 @@ Reconstruída a partir do histórico git (`git log`). Datas no formato AAAA-MM-D
 | 12-10 | CI: cache do Maven baixado pelo wrapper e download com retentativas | PR #16 |
 | 12-10 | Esteira A09: duração da transação interna de depósito e transferência por tentativa e resultado; linha de base registrada | PR A09 |
 | 12-10 | Esteira B05: SMTP com timeouts de conexão, leitura e escrita, login e TLS configuráveis | PR B05 |
+| 12-10 | Esteira B07: push stub sem dado pessoal em INFO, usuário desconhecido não derruba o outro lado, nomes sem quebras Unicode, testes sem `Thread.sleep` para provar ausência | PR B07 |
 | 12-10 | Decisão T31: texto para o usuário com acento; código e logs em inglês | — |
 
 ## Hoje (2026-11-05)
