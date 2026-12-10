@@ -35,21 +35,27 @@ public class AuditLogger {
     }
 
     private void insert(AuditEntry entry) {
-        UUID actorUserId = entry.actorUserId() != null ? entry.actorUserId() : CurrentActor.userId();
-        AuditActorType actorType = actorUserId != null ? AuditActorType.USER : AuditActorType.ANONYMOUS;
+        AuditActorType actorType = entry.actorType();
+        UUID actorUserId = entry.actorUserId();
+        if (actorType == null) {
+            actorUserId = CurrentActor.userId();
+            actorType = actorUserId != null ? AuditActorType.USER : AuditActorType.ANONYMOUS;
+        }
 
         jdbcClient.sql("""
                         insert into audit_events (
-                            id, occurred_at, actor_type, actor_user_id, action, resource_type, resource_id,
-                            outcome, failure_code, metadata, ip, request_id
+                            id, occurred_at, actor_type, actor_system, actor_user_id, action, resource_type,
+                            resource_id, outcome, failure_code, metadata, ip, request_id
                         ) values (
-                            :id, :occurredAt, :actorType, :actorUserId, :action, :resourceType, :resourceId,
+                            :id, :occurredAt, :actorType, :actorSystem, :actorUserId, :action, :resourceType,
+                            :resourceId,
                             :outcome, :failureCode, cast(:metadata as jsonb), :ip, :requestId
                         )
                         """)
                 .param("id", UUID.randomUUID())
                 .param("occurredAt", clock.instant().atOffset(ZoneOffset.UTC))
                 .param("actorType", actorType.name())
+                .param("actorSystem", entry.actorSystem())
                 .param("actorUserId", actorUserId)
                 .param("action", entry.action().name())
                 .param("resourceType", entry.action().resourceType().name())

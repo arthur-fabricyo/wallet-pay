@@ -56,4 +56,42 @@ class AuditEntryTest {
         assertThat(entry.actorUserId()).isEqualTo(userId);
         assertThat(entry.metadata()).isEmpty();
     }
+
+    @Test
+    void userActorIsExplicitAndNullUserMeansInfer() {
+        UUID userId = UUID.randomUUID();
+
+        assertThat(AuditEntry.success(AuditAction.LOGOUT, null, null).withActor(userId).actorType())
+                .isEqualTo(AuditActorType.USER);
+        assertThat(AuditEntry.success(AuditAction.LOGOUT, null, null).withActor(null).actorType()).isNull();
+        assertThat(AuditEntry.success(AuditAction.LOGOUT, null, null).actorType()).isNull();
+    }
+
+    @Test
+    void systemActorNamesTheComponentAndOptionalUser() {
+        UUID owner = UUID.randomUUID();
+
+        AuditEntry onBehalf = AuditEntry.success(AuditAction.TRANSFER_CREATED, null, null).bySystem("automation", owner);
+        AuditEntry alone = AuditEntry.success(AuditAction.TRANSFER_CREATED, null, null).bySystem("event-retention", null);
+
+        assertThat(onBehalf.actorType()).isEqualTo(AuditActorType.SYSTEM);
+        assertThat(onBehalf.actorSystem()).isEqualTo("automation");
+        assertThat(onBehalf.actorUserId()).isEqualTo(owner);
+        assertThat(alone.actorUserId()).isNull();
+    }
+
+    @Test
+    void systemActorNeedsAValidComponentName() {
+        AuditEntry entry = AuditEntry.success(AuditAction.TRANSFER_CREATED, null, null);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> entry.bySystem(null, null))
+                .isInstanceOf(IllegalArgumentException.class);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> entry.bySystem(" ", null))
+                .isInstanceOf(IllegalArgumentException.class);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> entry.bySystem("x".repeat(51), null))
+                .isInstanceOf(IllegalArgumentException.class);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> new AuditEntry(AuditAction.LOGOUT,
+                        AuditActorType.USER, "automation", UUID.randomUUID(), null, null, null))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }

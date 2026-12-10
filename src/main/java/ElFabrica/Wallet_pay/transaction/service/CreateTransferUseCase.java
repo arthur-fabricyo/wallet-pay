@@ -110,7 +110,7 @@ public class CreateTransferUseCase {
                 command.origin()
         ));
 
-        auditLogger.record(AuditEntry.success(
+        auditLogger.record(command.attributeTo(AuditEntry.success(
                 AuditAction.TRANSFER_CREATED,
                 transaction.getId(),
                 AuditEntry.metadata(
@@ -121,7 +121,7 @@ public class CreateTransferUseCase {
                         "initiatedBy", command.origin().initiatedBy(),
                         "automationRuleId", command.origin().automationRuleId()
                 )
-        ).withActor(command.senderUserId()));
+        )));
 
         outboxRecorder.record(TransferCompletedEvent.of(
                 transaction, command.senderUserId(), command.receiverUserId(), jsonMapper, now));

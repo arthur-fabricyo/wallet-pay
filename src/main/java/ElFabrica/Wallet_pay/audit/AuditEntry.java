@@ -5,19 +5,38 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
+/**
+ * One audit event. The actor is either explicit ({@link #withActor(UUID)} for a user, {@link #bySystem(String, UUID)}
+ * for a background component) or, when left unset, taken from the request's security context (USER, else ANONYMOUS).
+ * Code that runs outside a request (jobs, event consumers, the automation engine) must set it explicitly.
+ *
+ * @param actorType   null = infer from the request
+ * @param actorSystem the component acting, only for {@link AuditActorType#SYSTEM}
+ * @param actorUserId for USER the user; for SYSTEM the user on whose behalf the component acted, if any
+ */
 public record AuditEntry(
         AuditAction action,
+        AuditActorType actorType,
+        String actorSystem,
         UUID actorUserId,
         UUID resourceId,
         ErrorCode failureCode,
         Map<String, String> metadata
 ) {
+    static final int MAX_SYSTEM_NAME_LENGTH = 50;
+
     public AuditEntry {
         metadata = metadata == null ? Map.of() : Map.copyOf(metadata);
+        if ((actorType == AuditActorType.SYSTEM) != (actorSystem != null)) {
+            throw new IllegalArgumentException("actorSystem is required for SYSTEM and only for SYSTEM");
+        }
+        if (actorSystem != null && (actorSystem.isBlank() || actorSystem.length() > MAX_SYSTEM_NAME_LENGTH)) {
+            throw new IllegalArgumentException("actorSystem must have 1 to " + MAX_SYSTEM_NAME_LENGTH + " characters");
+        }
     }
 
     public static AuditEntry success(AuditAction action, UUID resourceId, Map<String, String> metadata) {
-        return new AuditEntry(action, null, resourceId, null, metadata);
+        return new AuditEntry(action, null, null, null, resourceId, null, metadata);
     }
 
     public static AuditEntry failure(
@@ -26,11 +45,19 @@ public record AuditEntry(
             ErrorCode failureCode,
             Map<String, String> metadata
     ) {
-        return new AuditEntry(action, null, resourceId, failureCode, metadata);
+        return new AuditEntry(action, null, null, null, resourceId, failureCode, metadata);
     }
 
+    /** The given user acted (null = unknown: falls back to the request's security context). */
     public AuditEntry withActor(UUID actorUserId) {
-        return new AuditEntry(action, actorUserId, resourceId, failureCode, metadata);
+        AuditActorType type = actorUserId == null ? null : AuditActorType.USER;
+        return new AuditEntry(action, type, null, actorUserId, resourceId, failureCode, metadata);
+    }
+
+    /** A background component acted, optionally on behalf of a user (e.g. an automation rule owner). */
+    public AuditEntry bySystem(String component, UUID onBehalfOfUserId) {
+        return new AuditEntry(action, AuditActorType.SYSTEM, component, onBehalfOfUserId, resourceId, failureCode,
+                metadata);
     }
 
     public AuditOutcome outcome() {

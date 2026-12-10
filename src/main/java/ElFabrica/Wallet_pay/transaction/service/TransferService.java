@@ -33,12 +33,12 @@ public class TransferService {
         try {
             return transferWithRetry(command);
         } catch (BusinessException exception) {
-            auditLogger.recordFailure(AuditEntry.failure(
+            auditLogger.recordFailure(command.attributeTo(AuditEntry.failure(
                     AuditAction.TRANSFER_REJECTED,
                     null,
                     exception.getErrorCode(),
                     rejectionMetadata(command, exception)
-            ).withActor(command.senderUserId()));
+            )));
             throw exception;
         }
     }
