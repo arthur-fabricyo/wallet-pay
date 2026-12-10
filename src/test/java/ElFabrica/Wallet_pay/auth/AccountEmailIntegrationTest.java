@@ -51,7 +51,11 @@ class AccountEmailIntegrationTest extends AbstractIntegrationTest {
             assertThat(message.subject()).isEqualTo("Confirme seu e-mail no Wallet Pay");
             assertThat(message.body())
                     .contains("http://localhost:3000/verificar-email?token=tok_123-abc")
-                    .contains("código: tok_123-abc");
+                    .contains("use este código no app: tok_123-abc")
+                    .contains("O link vale por 24 horas");
+            assertThat(message.html())
+                    .contains("href=\"http://localhost:3000/verificar-email?token=tok_123-abc\"")
+                    .contains("Confirmar e-mail");
         });
     }
 
@@ -61,7 +65,9 @@ class AccountEmailIntegrationTest extends AbstractIntegrationTest {
 
         assertThat(mailpitClient.messages()).singleElement().satisfies(message -> {
             assertThat(message.subject()).isEqualTo("Redefinição de senha do Wallet Pay");
-            assertThat(message.body()).contains("http://localhost:3000/redefinir-senha?token=tok_456");
+            assertThat(message.body()).contains("http://localhost:3000/redefinir-senha?token=tok_456")
+                    .contains("O link vale por 30 minutos");
+            assertThat(message.html()).contains("Criar nova senha");
         });
     }
 

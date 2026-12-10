@@ -7,7 +7,7 @@ A **ordem de execução** de tudo isso está na [esteira](../05-proximos-passos/
 Desde a Fase 3, cada fase é descrita por um design doc (`docs/superpowers/specs/AAAA-MM-DD-<tema>-design.md`) e um plano
 (`docs/superpowers/plans/`), não mais por specs numeradas em `docs/specs` (que param na 15).
 
-## Fase 3 — Eventos e notificações 🟡 (MVP entregue em 2026-11-04)
+## Fase 3 — Eventos e notificações ✅ (MVP em 2026-11-04; fechada em 2026-12-10, blocos A e B da esteira)
 
 - [x] RabbitMQ no `docker-compose.yml` e na aplicação (atrás das portas `EventPublisher`/`EventHandler`).
 - [x] *Transactional Outbox*: evento gravado na mesma transação da operação; publicador agendado lê a outbox e espera a
@@ -20,10 +20,10 @@ Desde a Fase 3, cada fase é descrita por um design doc (`docs/superpowers/specs
 - [x] Histórico de notificações: `GET /notifications`, marcar como lida (B02).
 - [x] Preferências por tipo (silenciar em todos os canais; "transferência enviada" é fixa) e frequência do e-mail (imediato ou resumo diário) (B03).
 - [x] E-mail SMTP compartilhado (`EmailSender`), testado com Mailpit.
-- [ ] Migrar os `Logging*Sender` de verificação/recuperação para o `EmailSender` (esteira B04).
+- [x] Verificação de e-mail e recuperação de senha por SMTP, depois do commit (B04); templates finais em texto + HTML (B06).
 - [x] Retentativas com backoff no consumidor e DLQ por fila.
-- [ ] DLQ consultável/reprocessável e outbox resiliente a linha venenosa (esteira A01, A02).
-- [ ] Métricas e logs estruturados de eventos (esteira A08).
+- [x] DLQ consultável/reprocessável e outbox resiliente a linha venenosa (A01, A02).
+- [x] Métricas de eventos (A08). Logs estruturados (JSON) ficaram para a esteira G08.
 - [x] Testes de integração com broker (Testcontainers: PostgreSQL, RabbitMQ, Mailpit compartilhados na JVM).
 
 ## Fase 4 — Motor de automações ⬜ (diferencial)

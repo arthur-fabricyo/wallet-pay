@@ -23,11 +23,16 @@ public class SmtpEmailSender implements EmailSender {
     public void send(EmailMessage message) {
         try {
             MimeMessage mime = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(mime, "UTF-8");
+            boolean multipart = message.html() != null;
+            MimeMessageHelper helper = new MimeMessageHelper(mime, multipart, "UTF-8");
             helper.setFrom(from);
             helper.setTo(message.to());
             helper.setSubject(message.subject());
-            helper.setText(message.body(), false);
+            if (multipart) {
+                helper.setText(message.body(), message.html());
+            } else {
+                helper.setText(message.body(), false);
+            }
             mailSender.send(mime);
         } catch (MessagingException | MailException e) {
             throw new EmailSendException("Failed to send e-mail", e);

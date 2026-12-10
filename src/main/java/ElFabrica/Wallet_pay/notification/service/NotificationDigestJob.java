@@ -1,7 +1,7 @@
 package ElFabrica.Wallet_pay.notification.service;
 
-import ElFabrica.Wallet_pay.common.email.EmailMessage;
 import ElFabrica.Wallet_pay.common.email.EmailSender;
+import ElFabrica.Wallet_pay.common.email.EmailTemplate;
 import ElFabrica.Wallet_pay.common.worker.SingleInstanceJobLock;
 import ElFabrica.Wallet_pay.common.worker.WorkersConfig;
 import ElFabrica.Wallet_pay.notification.NotificationType;
@@ -92,18 +92,19 @@ public class NotificationDigestJob {
             String to = userRepository.findById(userId)
                     .orElseThrow(() -> new IllegalStateException("Unknown user " + userId))
                     .getEmail();
-            emailSender.send(new EmailMessage(to, SUBJECT, body(items)));
+            emailSender.send(EmailTemplate.titled("Seu resumo diário")
+                    .paragraph(items.size() == 1 ? "Aconteceu 1 coisa na sua conta desde o último resumo:"
+                            : "Aconteceram " + items.size() + " coisas na sua conta desde o último resumo:")
+                    .items(items.stream().map(NotificationDigestJob::line).toList())
+                    .footer("Você recebe este resumo porque escolheu receber as notificações por e-mail uma vez por"
+                            + " dia. Para mudar, ajuste suas preferências no app.")
+                    .to(to, SUBJECT));
         }
         history.markDigestSent(userId, upTo);
         return sending;
     }
 
-    private static String body(List<StoredNotification> items) {
-        StringBuilder body = new StringBuilder("Resumo das suas notificações:\n\n");
-        for (StoredNotification item : items) {
-            body.append("- ").append(NotificationText.dateTime(item.createdAt())).append(" · ")
-                    .append(item.title()).append(": ").append(item.body()).append('\n');
-        }
-        return body.toString();
+    private static String line(StoredNotification item) {
+        return NotificationText.dateTime(item.createdAt()) + " · " + item.title() + ": " + item.body();
     }
 }

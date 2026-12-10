@@ -6,7 +6,7 @@ Roadmap original em [`docs/core.md` §8](../../docs/core.md). Legenda: ✅ feito
 |---|---|---|---|
 | 1 | Núcleo da carteira | ✅ | Specs 01–09. Ver [detalhe](../02-andamento/fase-1-nucleo-da-carteira.md) |
 | 2 | Segurança e confiabilidade | ✅ | Specs 10–15. Ver [detalhe](../02-andamento/fase-2-seguranca-e-confiabilidade.md). Já em `dev` (PRs #1 e #2); falta `dev` → `main` |
-| 3 | Eventos e notificações | 🟡 | **MVP entregue e em `dev` (PR #3):** outbox, RabbitMQ atrás de portas, retentativas/DLQ, push (stub) e e-mail opcional para transferência. Faltam depósito/outros eventos, histórico, DLQ consultável e métricas. Ver [detalhe](../05-proximos-passos/fase-3-eventos-e-notificacoes.md) |
+| 3 | Eventos e notificações | ✅ | Fechada em 2026-12-10 (blocos A e B da esteira): outbox resiliente, DLQ consultável, métricas, workers; eventos de transferência e depósito; push (stub) e e-mail; histórico, preferências por canal, tipo e frequência (resumo diário). Ver [detalhe](../05-proximos-passos/fase-3-eventos-e-notificacoes.md) |
 | 4 | Motor de automações | ⬜ | **Diferencial do produto.** Depende dos eventos da Fase 3. Escopo mínimo (D6) em discussão; pré-requisitos e fatias na [esteira](../05-proximos-passos/esteira.md) |
 | 5 | Organização financeira | ⬜ | Cofres/metas, orçamentos, alertas, recorrentes |
 | 6 | Pagamentos simulados | ⬜ | Pix simulado, QR Code, webhook idempotente |

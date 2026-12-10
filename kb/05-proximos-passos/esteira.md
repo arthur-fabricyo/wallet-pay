@@ -56,7 +56,7 @@ O motor vai reagir a eventos; um outbox travado ou um evento sem origem comprome
 | B03 | Preferências por tipo de notificação e frequência | `core.md` §3.6 pede; hoje só por canal | B02 | P | ✅ |
 | B04 | Migrar verificação de e-mail e recuperação de senha para o `EmailSender` | Tokens ainda vão para o log (#11) | B05 | P | ✅ |
 | B05 | SMTP com timeouts, autenticação e TLS configuráveis | SMTP travado prende a thread do consumidor (#11f) | — | R | ✅ |
-| B06 | Templates finais de e-mail | Specs 04/05 (#12) | B04 | P | ⬜ |
+| B06 | Templates finais de e-mail | Specs 04/05 (#12) | B04 | P | ✅ |
 | B07 | Correções menores da revisão da Fase 3: push stub sem dado pessoal em INFO; usuário desconhecido não derruba a notificação do outro lado; `displayName` remove U+0085/U+2028/U+2029; trocar `Thread.sleep` dos testes | Achados "minor" da revisão final (#11g, #32) | — | R | ✅ |
 
 ## Bloco C — Higiene de código e decisões pendentes
@@ -106,6 +106,7 @@ Escopo mínimo (D6) e categorias (D5) ainda **em discussão**; as fatias abaixo 
 | G05 | Circuit breaker no cliente do CNPJ.ws | Só timeouts hoje (#27) | — | R | ⬜ |
 | G06 | IP real atrás de proxy (`X-Forwarded-For` confiável) | Ao publicar atrás de gateway (#10) | — | R | ⬜ |
 | G07 | Documentar/definir JDK 21 na máquina de dev | `JAVA_HOME` ausente (#26) | — | R | ⬜ |
+| G08 | Logs estruturados (JSON) com `requestId` e `eventId` | Previsto na Fase 3 e não feito; facilita busca em agregador de logs | — | R | ⬜ |
 
 ## Bloco H — Fases seguintes e evoluções
 

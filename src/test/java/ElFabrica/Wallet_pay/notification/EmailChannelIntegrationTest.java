@@ -70,9 +70,10 @@ class EmailChannelIntegrationTest extends AbstractIntegrationTest {
         assertThat(mailpitClient.messages()).singleElement().satisfies((MailpitMessage message) -> {
             assertThat(message.to()).isEqualTo(bruno.email());
             assertThat(message.subject()).isEqualTo("Você recebeu uma transferência");
-            // The name stays on a single line (the SMTP stack only adds a trailing line terminator).
-            assertThat(message.body().strip()).doesNotContain("\r", "\n")
-                    .contains("de Bob Bcc: x@y.com <b> em");
+            // The name stays on a single line of the text part, and is escaped in the HTML part.
+            assertThat(message.body().lines()).anySatisfy(line -> assertThat(line)
+                    .contains("de Bob Bcc: x@y.com <b> em"));
+            assertThat(message.html()).contains("de Bob Bcc: x@y.com &lt;b&gt; em").doesNotContain("<b>");
         });
     }
 }
