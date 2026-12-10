@@ -12,7 +12,7 @@ Atualizado em **2026-11-05**.
 | Branch principal de trabalho | `dev` (features em `feat/…` a partir dela) |
 | Integração em `main` | `dev` é o branch padrão; `main` só recebe merge com entrega relevante e deploy de verdade (D1) |
 | CI | GitHub Actions (`.github/workflows/ci.yml`): `./mvnw -B verify` em push para `main` e `dev` e em PRs |
-| Testes | **355** testes, suíte verde (`./mvnw test`, Docker ligado) |
+| Testes | **393** testes, suíte verde (`./mvnw test`, Docker ligado) |
 | Migrations Flyway | V1 a V19 (V11 outbox, V12 preferências, V13 entregas, V14 retentativa/estacionamento do outbox, V15 índices de retenção, V16 origem da transação, V17 ator `SYSTEM` na auditoria, V18 histórico de notificações, V19 tipo e frequência de notificação); próxima: V20 |
 | Plano `2026-10-15-fases-1-2.md` | Concluído: 12 tasks implementadas e marcadas; ajustes do plano refletidos nas specs 10–15 |
 | O que fazer agora | Ver a [esteira](../05-proximos-passos/esteira.md): Bloco 0, Bloco A (base de eventos) e Bloco B (fechar a Fase 3) concluídos em 2026-12-10; próximo: higiene (Bloco C) e o motor de automações (Fase 4) |
