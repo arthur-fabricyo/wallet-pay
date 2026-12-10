@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -59,6 +60,44 @@ public class NotificationHistoryRepository {
                         rs.getObject("created_at", OffsetDateTime.class).toInstant(),
                         toInstant(rs.getObject("read_at", OffsetDateTime.class))))
                 .list();
+    }
+
+    /** The user's notifications created in (after, upTo], oldest first, with their kind (for the daily digest). */
+    public List<StoredNotification> createdBetween(UUID userId, Instant after, Instant upTo) {
+        return jdbcClient.sql("""
+                        select id, kind, title, body, created_at, read_at from notifications
+                        where user_id = :userId and created_at > :after and created_at <= :upTo
+                        order by created_at, id
+                        """)
+                .param("userId", userId)
+                .param("after", after.atOffset(ZoneOffset.UTC))
+                .param("upTo", upTo.atOffset(ZoneOffset.UTC))
+                .query((rs, row) -> new StoredNotification(
+                        rs.getObject("id", UUID.class),
+                        rs.getString("kind"),
+                        rs.getString("title"),
+                        rs.getString("body"),
+                        rs.getObject("created_at", OffsetDateTime.class).toInstant(),
+                        toInstant(rs.getObject("read_at", OffsetDateTime.class))))
+                .list();
+    }
+
+    public Optional<Instant> digestSentUntil(UUID userId) {
+        return jdbcClient.sql("select sent_until from notification_digests where user_id = :userId")
+                .param("userId", userId)
+                .query(OffsetDateTime.class)
+                .optional()
+                .map(OffsetDateTime::toInstant);
+    }
+
+    public void markDigestSent(UUID userId, Instant upTo) {
+        jdbcClient.sql("""
+                        insert into notification_digests (user_id, sent_until) values (:userId, :upTo)
+                        on conflict (user_id) do update set sent_until = excluded.sent_until
+                        """)
+                .param("userId", userId)
+                .param("upTo", upTo.atOffset(ZoneOffset.UTC))
+                .update();
     }
 
     public long count(UUID userId, boolean unreadOnly) {

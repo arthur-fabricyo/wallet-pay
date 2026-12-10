@@ -26,7 +26,9 @@ PostgreSQL 16, esquema controlado por Flyway (`src/main/resources/db/migration`)
 
 | V18 | `create_notifications` | `notifications` (histórico) + índices `idx_notifications_user_created` e `idx_notifications_user_unread` (parcial) (B02) |
 
-Próxima versão livre: **V19**. Convenção: `V<n>__<verbo_objeto>.sql`; constraints nomeadas `fk_`, `uk_`, `ck_`, `idx_`.
+| V19 | `add_notification_type_and_frequency` | `notification_preferences.frequency` (`IMMEDIATE`/`DAILY_DIGEST`; push só `IMMEDIATE`), `notification_type_preferences`, `notification_digests` (B03) |
+
+Próxima versão livre: **V20**. Convenção: `V<n>__<verbo_objeto>.sql`; constraints nomeadas `fk_`, `uk_`, `ck_`, `idx_`.
 
 ## Tabelas de negócio
 
@@ -40,6 +42,8 @@ users ──1:1── wallets ──1:0..1── wallet_limits
   ├── password_reset_tokens
   ├── idempotency_keys
   ├── notification_preferences
+  ├── notification_type_preferences
+  ├── notification_digests
   ├── notification_deliveries
   └── notifications
 
@@ -70,7 +74,9 @@ outbox_events (sem FK; aggregate_id = id do agregado, ex.: transação)
   tentativas ou reserva de quem está publicando), `parked_at` (desistência: teto de tentativas ou linha ilegível).
   Publicadas há mais de 30 dias são apagadas pelo `EventRetentionJob` (03h30, America/Sao_Paulo); pendentes e
   estacionadas nunca são apagadas por idade.
-- **notification_preferences:** (`user_id`, `channel`) único, `enabled`, timestamps; `ON DELETE CASCADE` em `users`.
+- **notification_preferences:** (`user_id`, `channel`) único, `enabled`, `frequency` (`IMMEDIATE`/`DAILY_DIGEST`; check impede resumo no push), timestamps; `ON DELETE CASCADE` em `users`.
+- **notification_type_preferences:** (`user_id`, `type`) único, `enabled`, timestamps. Sem linha = tipo ligado (B03).
+- **notification_digests:** `user_id` (PK), `sent_until`: até onde o histórico já entrou num resumo diário. Gravada ao mudar o e-mail para `DAILY_DIGEST` (o primeiro resumo começa ali) e a cada resumo (B03).
   Sem linha = padrão do canal (push ligado, e-mail desligado).
 - **notifications:** histórico (caixa de entrada no app). (`event_id`, `user_id`) único, `kind`, `title`, `body`, `created_at`, `read_at` (nulo = não lida); `ON DELETE CASCADE` em `users`. Gravada pelo `NotificationDispatcher` antes de qualquer canal e independente das preferências (B02). Sem retenção por idade por enquanto (#39).
 - **notification_deliveries:** (`event_id`, `user_id`, `channel`) único, `delivered_at`. Garante entrega única por canal

@@ -26,7 +26,8 @@ Atualizado em **2026-11-05**.
 - **Notificações (Fase 3):** transferência concluída grava o evento `TransferCompleted` no outbox (mesma transação); um job
   publica no RabbitMQ (atrás de portas `EventPublisher`/`EventHandler`, trocáveis por Kafka); remetente e destinatário recebem
   **push** (porta `PushGateway`, hoje só log) e, se habilitaram, **e-mail** (SMTP com timeouts, login e TLS configuráveis). Preferências por usuário em
-  `GET/PUT /notifications/preferences`; histórico em `GET /notifications` (lidas/não lidas, B02).
+  `GET/PUT /notifications/preferences`; histórico em `GET /notifications` (lidas/não lidas, B02);
+  silenciar por tipo e e-mail em resumo diário (B03).
 - **Confiabilidade:** lock otimista com retentativa, `Idempotency-Key` obrigatório em dinheiro, auditoria
   (`audit_events` + Envers), limites globais/diários/mensais/noturnos/personalizados, catálogo único de erros e `X-Request-Id`.
 

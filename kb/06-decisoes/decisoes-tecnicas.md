@@ -77,7 +77,11 @@ Decisões já tomadas e o porquê. Origem: specs 10–15, a seção "Decisões d
 | T37 | Idempotência de entrega por (evento, usuário, canal), não tabela genérica de eventos processados | Falha de um canal não pode impedir os outros nem duplicar o que já foi entregue (`4b4ce9e`) | Duas notificações do mesmo evento para o mesmo usuário colidem: cada uma precisa de evento próprio |
 | T38 | Broker e e-mail fora do `/actuator/health`; conexão ao broker com timeout de 5 s | Indisponibilidade do broker não pode derrubar a aplicação (`8a0bf89`) | Saúde do broker precisa de métrica/alerta próprio (esteira A08) |
 | T39 | Testes com containers compartilhados na JVM e namespace aleatório do broker por contexto (D7) | Tempo da suíte e isolamento entre contextos Spring | Filas de teste com prefixo `<uuid>.` |
+| T40 | Silenciar um tipo de notificação vale para todos os canais, mas ela continua no histórico | O histórico é a caixa de entrada do app, não um canal | `immediateChannels` devolve vazio para tipo silenciado; `notifications` sempre gravada (B03) |
+| T41 | `TRANSFER_SENT` não pode ser silenciado | É o aviso de que saiu dinheiro da conta (sinal de fraude) | `NotificationType.userControllable = false`; PUT no tipo dá 400 (B03) |
+| T42 | Frequência só no e-mail (`IMMEDIATE`/`DAILY_DIGEST`); push sempre imediato; sem resumo semanal | Push é o canal de tempo real; resumo diário cobre o pedido de `core.md` §3.6 | Check no banco impede resumo no push; `NotificationDigestJob` diário (B03) |
+| T43 | O primeiro resumo começa na troca para `DAILY_DIGEST` | Não repetir no resumo e-mails já enviados um a um | `notification_digests.sent_until` gravado na troca (B03) |
 
 ## Como registrar uma nova decisão
 
-Acrescente uma linha com ID sequencial (`T40`, …), motivo e consequência. Se a decisão alterar uma spec, atualize a spec também.
+Acrescente uma linha com ID sequencial (`T44`, …), motivo e consequência. Se a decisão alterar uma spec, atualize a spec também.
