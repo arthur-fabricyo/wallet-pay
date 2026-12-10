@@ -30,7 +30,7 @@ class TransferServiceTest {
     void shouldAuditTheRejectionOnceAfterTheLastAttempt() {
         RecordingAuditLogger auditLogger = new RecordingAuditLogger();
         FakeCreateTransferUseCase useCase = new FakeCreateTransferUseCase(Integer.MAX_VALUE);
-        TransferService service = new TransferService(new ResilienceConfig().balanceRetryTemplate(), useCase, auditLogger);
+        TransferService service = new TransferService(new ResilienceConfig().balanceRetryTemplate(), useCase, auditLogger, new ElFabrica.Wallet_pay.wallet.service.BalanceOperationMetrics(new io.micrometer.core.instrument.simple.SimpleMeterRegistry()));
 
         assertThatThrownBy(() -> service.transfer(COMMAND)).isInstanceOf(BalanceConflictException.class);
 
@@ -49,7 +49,7 @@ class TransferServiceTest {
     @Test
     void shouldRetryOptimisticLockingFailuresUntilSuccess() {
         FakeCreateTransferUseCase useCase = new FakeCreateTransferUseCase(2);
-        TransferService service = new TransferService(new ResilienceConfig().balanceRetryTemplate(), useCase, new RecordingAuditLogger());
+        TransferService service = new TransferService(new ResilienceConfig().balanceRetryTemplate(), useCase, new RecordingAuditLogger(), new ElFabrica.Wallet_pay.wallet.service.BalanceOperationMetrics(new io.micrometer.core.instrument.simple.SimpleMeterRegistry()));
 
         IdempotentResult<TransferResult> outcome = service.transfer(COMMAND);
 
@@ -60,7 +60,7 @@ class TransferServiceTest {
     @Test
     void shouldGiveUpAfterFourCallsWithBalanceConflict() {
         FakeCreateTransferUseCase useCase = new FakeCreateTransferUseCase(Integer.MAX_VALUE);
-        TransferService service = new TransferService(new ResilienceConfig().balanceRetryTemplate(), useCase, new RecordingAuditLogger());
+        TransferService service = new TransferService(new ResilienceConfig().balanceRetryTemplate(), useCase, new RecordingAuditLogger(), new ElFabrica.Wallet_pay.wallet.service.BalanceOperationMetrics(new io.micrometer.core.instrument.simple.SimpleMeterRegistry()));
 
         assertThatThrownBy(() -> service.transfer(COMMAND))
                 .isInstanceOf(BalanceConflictException.class)
@@ -72,11 +72,54 @@ class TransferServiceTest {
     void shouldNotRetryBusinessErrors() {
         FakeCreateTransferUseCase useCase = new FakeCreateTransferUseCase(0);
         useCase.businessError = new InsufficientBalanceException("Saldo insuficiente");
-        TransferService service = new TransferService(new ResilienceConfig().balanceRetryTemplate(), useCase, new RecordingAuditLogger());
+        TransferService service = new TransferService(new ResilienceConfig().balanceRetryTemplate(), useCase, new RecordingAuditLogger(), new ElFabrica.Wallet_pay.wallet.service.BalanceOperationMetrics(new io.micrometer.core.instrument.simple.SimpleMeterRegistry()));
 
         assertThatThrownBy(() -> service.transfer(COMMAND))
                 .isInstanceOf(InsufficientBalanceException.class);
         assertThat(useCase.calls).isEqualTo(1);
+    }
+
+    @Test
+    void shouldMeasureEachAttemptByOutcomeAndCountAttempts() {
+        io.micrometer.core.instrument.simple.SimpleMeterRegistry registry =
+                new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        FakeCreateTransferUseCase useCase = new FakeCreateTransferUseCase(2);
+        TransferService service = new TransferService(new ResilienceConfig().balanceRetryTemplate(), useCase,
+                new RecordingAuditLogger(), new ElFabrica.Wallet_pay.wallet.service.BalanceOperationMetrics(registry));
+
+        service.transfer(COMMAND);
+
+        assertThat(registry.get("walletpay.balance.transaction")
+                .tags("operation", "transfer", "outcome", "conflict").timer().count()).isEqualTo(2);
+        assertThat(registry.get("walletpay.balance.transaction")
+                .tags("operation", "transfer", "outcome", "success").timer().count()).isEqualTo(1);
+        assertThat(registry.get("walletpay.balance.attempts").tags("operation", "transfer").summary().max())
+                .isEqualTo(3);
+        assertThat(registry.find("walletpay.balance.conflicts.exhausted").counter()).isNull();
+    }
+
+    @Test
+    void shouldCountExhaustedConflictsAndRejections() {
+        io.micrometer.core.instrument.simple.SimpleMeterRegistry registry =
+                new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        ElFabrica.Wallet_pay.wallet.service.BalanceOperationMetrics metrics =
+                new ElFabrica.Wallet_pay.wallet.service.BalanceOperationMetrics(registry);
+        TransferService conflicting = new TransferService(new ResilienceConfig().balanceRetryTemplate(),
+                new FakeCreateTransferUseCase(Integer.MAX_VALUE), new RecordingAuditLogger(), metrics);
+        FakeCreateTransferUseCase rejectingUseCase = new FakeCreateTransferUseCase(0);
+        rejectingUseCase.businessError = new InsufficientBalanceException("Saldo insuficiente");
+        TransferService rejecting = new TransferService(new ResilienceConfig().balanceRetryTemplate(),
+                rejectingUseCase, new RecordingAuditLogger(), metrics);
+
+        assertThatThrownBy(() -> conflicting.transfer(COMMAND)).isInstanceOf(BalanceConflictException.class);
+        assertThatThrownBy(() -> rejecting.transfer(COMMAND)).isInstanceOf(InsufficientBalanceException.class);
+
+        assertThat(registry.get("walletpay.balance.conflicts.exhausted").tags("operation", "transfer")
+                .counter().count()).isEqualTo(1);
+        assertThat(registry.get("walletpay.balance.transaction")
+                .tags("operation", "transfer", "outcome", "rejected").timer().count()).isEqualTo(1);
+        assertThat(registry.get("walletpay.balance.attempts").tags("operation", "transfer").summary().count())
+                .isEqualTo(2);
     }
 
     static class FakeCreateTransferUseCase extends CreateTransferUseCase {

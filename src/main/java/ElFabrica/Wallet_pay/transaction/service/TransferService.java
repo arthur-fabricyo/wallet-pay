@@ -6,6 +6,7 @@ import ElFabrica.Wallet_pay.audit.AuditLogger;
 import ElFabrica.Wallet_pay.common.error.BusinessException;
 import ElFabrica.Wallet_pay.common.idempotency.IdempotentResult;
 import ElFabrica.Wallet_pay.wallet.service.BalanceConflictException;
+import ElFabrica.Wallet_pay.wallet.service.BalanceOperationMetrics;
 import ElFabrica.Wallet_pay.wallet.service.LimitExceededException;
 import java.util.Map;
 import org.springframework.core.retry.RetryTemplate;
@@ -18,15 +19,18 @@ public class TransferService {
     private final RetryTemplate balanceRetryTemplate;
     private final CreateTransferUseCase createTransferUseCase;
     private final AuditLogger auditLogger;
+    private final BalanceOperationMetrics metrics;
 
     public TransferService(
             RetryTemplate balanceRetryTemplate,
             CreateTransferUseCase createTransferUseCase,
-            AuditLogger auditLogger
+            AuditLogger auditLogger,
+            BalanceOperationMetrics metrics
     ) {
         this.balanceRetryTemplate = balanceRetryTemplate;
         this.createTransferUseCase = createTransferUseCase;
         this.auditLogger = auditLogger;
+        this.metrics = metrics;
     }
 
     public IdempotentResult<TransferResult> transfer(TransferCommand command) {
@@ -44,10 +48,14 @@ public class TransferService {
     }
 
     private IdempotentResult<TransferResult> transferWithRetry(TransferCommand command) {
+        BalanceOperationMetrics.Attempts attempts = metrics.start(BalanceOperationMetrics.TRANSFER);
         try {
-            return balanceRetryTemplate.invoke(() -> createTransferUseCase.transfer(command));
+            return balanceRetryTemplate.invoke(() -> attempts.attempt(() -> createTransferUseCase.transfer(command)));
         } catch (OptimisticLockingFailureException exception) {
+            metrics.conflictsExhausted(BalanceOperationMetrics.TRANSFER);
             throw new BalanceConflictException("Operacao concorrente na carteira, tente novamente");
+        } finally {
+            attempts.finish();
         }
     }
 

@@ -520,7 +520,7 @@ class WalletControllerTest {
         private RuntimeException exception;
 
         FakeDepositService() {
-            super(null, null, null);
+            super(null, null, null, null);
         }
 
         @Override
