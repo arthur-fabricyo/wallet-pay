@@ -38,6 +38,11 @@ Para recriar do zero (ex.: migration alterada): `docker compose down -v`.
 | `CNPJ_WS_BASE_URL` | `https://publica.cnpj.ws` |
 | `SPRING_RABBITMQ_HOST` / `_PORT` / `_USERNAME` / `_PASSWORD` | `localhost` / `5672` / `guest` / `guest` |
 | `SPRING_MAIL_HOST` / `SPRING_MAIL_PORT` | `localhost` / `1025` |
+| `SPRING_MAIL_USERNAME` / `SPRING_MAIL_PASSWORD` | vazios (sem autenticação) |
+| `SPRING_MAIL_SMTP_AUTH` | `false` — `true` para servidores que exigem login |
+| `SPRING_MAIL_STARTTLS` | `false` — `true` liga e exige STARTTLS (porta 587) |
+| `SPRING_MAIL_SSL` | `false` — `true` para TLS direto (porta 465) |
+| `SPRING_MAIL_CONNECTION_TIMEOUT` / `SPRING_MAIL_TIMEOUT` / `SPRING_MAIL_WRITE_TIMEOUT` | `5000` / `10000` / `10000` ms |
 | `WALLETPAY_EMAIL_FROM` | `no-reply@walletpay.local` |
 
 Limites de operação: `walletpay.limits.*` em `application.properties` (ver [operações de saldo](../03-arquitetura/operacoes-de-saldo.md)).
